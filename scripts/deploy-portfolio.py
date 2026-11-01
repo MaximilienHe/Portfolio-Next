@@ -18,6 +18,7 @@ import paramiko
 
 def wait_for_image(revision):
     deadline = time.monotonic() + 2700
+    next_update = 0
     while time.monotonic() < deadline:
         runs = json.loads(subprocess.check_output([
             "gh", "run", "list", "--repo", "MaximilienHe/Portfolio-Next",
@@ -29,6 +30,11 @@ def wait_for_image(revision):
                 raise RuntimeError(f"Docker workflow failed: {runs[0]['url']}")
             print(f"Image ready: {runs[0]['url']}", flush=True)
             return
+        if time.monotonic() >= next_update:
+            state = runs[0]["status"] if runs else "waiting for workflow"
+            url = runs[0]["url"] if runs else ""
+            print(f"Docker workflow: {state} {url}", flush=True)
+            next_update = time.monotonic() + 60
         time.sleep(10)
     raise RuntimeError("Timed out waiting for the Docker workflow")
 
