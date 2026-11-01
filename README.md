@@ -1,5 +1,23 @@
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Deploy the portfolio on the NAS
+
+After pushing a commit to `main`, run in a local console:
+
+```powershell
+python scripts/deploy-portfolio.py --revision <full-commit-SHA>
+```
+
+Requires an authenticated `gh` CLI, Python `paramiko`, and the NAS host key
+already present in `~/.ssh/known_hosts`. The script waits for the Docker workflow,
+asks for the SSH password with hidden input, and deploys the exact SHA image to
+the existing portfolio Compose service on `Maximilien@192.168.1.52` (override with
+`--host`). It checks both article batches and restores the previous image if
+verification fails. It retains `portfolio-release.override.yml` beside the NAS
+Compose file; other services and the original Compose configuration are preserved.
+
+Article regression checks: `npm run test:articles`.
+
 ## Getting Started
 
 First, run the development server:

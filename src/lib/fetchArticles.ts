@@ -1,5 +1,6 @@
 // src/lib/fetchArticles.ts
 // Utilitaires pour récupérer et agréger tes derniers articles
+import { getAuthorArchiveArticles } from "./wpAuthorArchive";
 
 export type Article = {
   source: "DroidSoft" | "Le Café du Geek" | "Frandroid";
@@ -24,6 +25,7 @@ type YoastHeadJson = {
 
 type WpPost = {
   id: number;
+  author: number;
   date_gmt: string;
   link: string;
   title: { rendered: string };
@@ -35,18 +37,18 @@ type WpPost = {
 
 // On veut Yoast + _embed pour récupérer une cover fiable (thumbnailUrl en priorité)
 const WP_PARAMS =
-  "_embed=1&_fields=id,date_gmt,link,title,excerpt,jetpack_featured_media_url,yoast_head_json,_embedded";
+  "_embed=1&_fields=id,author,date_gmt,link,title,excerpt,jetpack_featured_media_url,yoast_head_json,_embedded";
 
-// A adapter si tu connais déjà les IDs auteurs
+// IDs verified against the public author archives.
 const CONFIG = {
   droidsoft: {
     base: "https://droidsoft.fr",
-    authorId: undefined as number | undefined,
+    authorId: 5262,
     authorSlug: "micmac" as string,
   },
   lcdg: {
     base: "https://lecafedugeek.fr",
-    authorId: 269 as number | undefined,
+    authorId: 269,
     authorSlug: "maximilien" as string,
   },
   frandroid: {
@@ -159,14 +161,6 @@ function normalizeCoverUrl(
   }
 }
 
-async function resolveWpAuthorId(base: string, slug: string) {
-  const url = `${base}/wp-json/wp/v2/users?slug=${encodeURIComponent(slug)}`;
-  const arr = await fetchJson<Array<{ id: number }>>(url);
-  if (!arr?.length)
-    throw new Error(`Auteur introuvable sur ${base} pour slug ${slug}`);
-  return arr[0].id;
-}
-
 function pickYoastThumbnail(yoast?: YoastHeadJson | null): string | null {
   if (!yoast) return null;
 
@@ -211,11 +205,15 @@ async function getWpPostsByAuthor(
 ): Promise<Article[]> {
   const url = `${base}/wp-json/wp/v2/posts?author=${authorId}&per_page=${perPage}&page=${page}&orderby=date&order=desc&${WP_PARAMS}`;
   const posts = await fetchJson<WpPost[]>(url);
+  // Some upstream caches ignore query parameters and return unrelated posts.
+  if (!Array.isArray(posts) || posts.some((post) => post.author !== authorId)) {
+    throw new Error(`Unexpected WordPress author response for ${url}`);
+  }
   const source: Article["source"] =
     base.includes("droidsoft") ? "DroidSoft" : "Le Café du Geek";
   return posts.map((p) => ({
     source,
-    id: `${source}-${p.id}`,
+    id: `${source}-${p.link}`,
     title: decodeHtml(p.title?.rendered?.replace(/<[^>]+>/g, "") ?? ""),
     url: p.link,
     date: new Date(p.date_gmt + "Z").toISOString(),
@@ -324,48 +322,34 @@ export async function getAllLatestArticles(opts?: {
     page = 1,
   } = opts || {};
 
-  // Résolution des IDs auteurs WP au besoin
-  const droidsoftAuthorIdPromise = (CONFIG.droidsoft.authorId !== undefined
-    ? Promise.resolve(CONFIG.droidsoft.authorId)
-    : resolveWpAuthorId(CONFIG.droidsoft.base, CONFIG.droidsoft.authorSlug)
-  ).catch((error) => {
-    console.warn("[fetchArticles] droidsoft author lookup failed:", error);
-    return undefined;
-  });
+  const getWpArticles = async (
+    config: typeof CONFIG.droidsoft,
+    source: "DroidSoft" | "Le Café du Geek", perPage: number,
+  ) => {
+    try {
+      return await getWpPostsByAuthor(config.base, config.authorId, perPage, page);
+    } catch (error) {
+      console.warn(`[fetchArticles] ${source} API unavailable; trying author archive:`, error);
+    }
+    return getAuthorArchiveArticles(config.base, config.authorSlug, source, perPage, page,
+      (url) => fetchWithTimeout(url, {
+        next: { revalidate: 600 },
+        headers: { Accept: "text/html" },
+      }));
+  };
 
-  const lcdgAuthorIdPromise = (CONFIG.lcdg.authorId !== undefined
-    ? Promise.resolve(CONFIG.lcdg.authorId)
-    : resolveWpAuthorId(CONFIG.lcdg.base, CONFIG.lcdg.authorSlug)
-  ).catch((error) => {
-    console.warn("[fetchArticles] lcdg author lookup failed:", error);
-    return undefined;
-  });
+  const droidsoftPromise = getWpArticles(CONFIG.droidsoft, "DroidSoft", perDroidsoft)
+    .catch((error) => {
+      console.warn("[fetchArticles] droidsoft fetch failed:", error);
+      return [] as Article[];
+    });
 
-  const [droidsoftAuthorId, lcdgAuthorId] = await Promise.all([
-    droidsoftAuthorIdPromise,
-    lcdgAuthorIdPromise,
-  ]);
-
-  const droidsoftPromise = droidsoftAuthorId
-    ? getWpPostsByAuthor(
-        CONFIG.droidsoft.base,
-        droidsoftAuthorId,
-        perDroidsoft,
-        page,
-      ).catch((error) => {
-        console.warn("[fetchArticles] droidsoft fetch failed:", error);
-        return [] as Article[];
-      })
-    : Promise.resolve([] as Article[]);
-
-  const lcdgPromise = lcdgAuthorId
-    ? getWpPostsByAuthor(CONFIG.lcdg.base, lcdgAuthorId, perLcdg, page).catch(
-        (error) => {
-          console.warn("[fetchArticles] lcdg fetch failed:", error);
-          return [] as Article[];
-        }
-      )
-    : Promise.resolve([] as Article[]);
+  const lcdgPromise = getWpArticles(CONFIG.lcdg, "Le Café du Geek", perLcdg).catch(
+    (error) => {
+      console.warn("[fetchArticles] lcdg fetch failed:", error);
+      return [] as Article[];
+    }
+  );
 
   // Frandroid RSS n'est pas paginable : seul page === 1 renvoie ses items.
   const frandroidPromise =
