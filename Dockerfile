@@ -31,7 +31,11 @@ COPY --from=builder /app/next.config.mjs ./next.config.mjs
 COPY package*.json ./
 RUN npm ci --omit=dev && \
     mkdir -p .next/cache/images .next/cache/fetch-cache && \
-    chown -R nextjs:nodejs .next
+    mkdir -p /donnees/articles && \
+    chown -R nextjs:nodejs .next /donnees
+# liste des articles et photos récupérées, gardées d'une version à l'autre
+ENV ARTICLES_DIR=/donnees/articles
+VOLUME /donnees
 USER nextjs
 EXPOSE 3000
 CMD ["node","node_modules/next/dist/bin/next","start","-p","3000"]

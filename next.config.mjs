@@ -2,6 +2,10 @@
 const nextConfig = {
 //   output: 'export',
   poweredByHeader: false,
+  experimental: {
+    // Démarre la mise à jour des articles avec le serveur (src/instrumentation.ts).
+    instrumentationHook: true,
+  },
   async redirects() {
     return [
       {

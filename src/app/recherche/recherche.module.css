@@ -1,0 +1,86 @@
+.page {
+  padding-top: 72px;
+  padding-bottom: 88px;
+}
+
+.page form {
+  max-width: 620px;
+  margin-top: 28px;
+}
+
+.page label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.page form div {
+  display: flex;
+  gap: 10px;
+}
+
+.page input {
+  flex: 1;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid var(--cacao);
+  border-radius: 6px;
+  background: var(--ivoire);
+  color: var(--cacao);
+  font-size: 17px;
+}
+
+.compte {
+  margin: 40px 0 8px;
+  font-size: 20px;
+}
+
+.groupe {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 8px 40px;
+  margin-top: 36px;
+}
+
+.groupe h2 {
+  padding-top: 18px;
+  font-size: 32px;
+}
+
+.groupe div > a[href^="/"] {
+  display: block;
+  padding: 18px 0;
+  border-top: 1px solid var(--caramel);
+  text-decoration: none;
+}
+
+.groupe a[href^="/"] h3 {
+  font-size: 24px;
+}
+
+.groupe a[href^="/"]:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.groupe a[href^="/"] p {
+  margin-top: 4px;
+}
+
+.reste {
+  padding-top: 24px;
+  border-top: 1px solid var(--caramel);
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding-top: 40px;
+    padding-bottom: 56px;
+  }
+
+  .groupe {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

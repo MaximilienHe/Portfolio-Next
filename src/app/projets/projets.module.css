@@ -1,0 +1,23 @@
+.tete {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+.tete p {
+  max-width: 620px;
+  margin-top: 18px;
+  font-size: 20px;
+}
+
+.capture {
+  width: 88%;
+  height: auto;
+  border-radius: 6px;
+}
+
+@media (max-width: 760px) {
+  .tete {
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+}

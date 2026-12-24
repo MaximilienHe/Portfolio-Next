@@ -27,11 +27,8 @@ function runChecks(): CheckResult[] {
   const nrPage = readFile("src/app/nr/page.tsx");
   const cvPageTree = [
     "src/app/cv/page.tsx",
-    "src/app/cv/_sections/xp.tsx",
-    "src/app/cv/_sections/formations.tsx",
-    "src/app/cv/_sections/skills.tsx",
-    "src/app/cv/_sections/download.tsx",
-    "src/app/cv/_sections/interest.tsx",
+    "src/app/cv/_sections/postes.tsx",
+    "src/app/cv/_sections/frise.tsx",
   ]
     .map(readFile)
     .join("\n");

@@ -1,59 +1,37 @@
 import type { Metadata } from "next";
-import "./style.css";
-import { getAllLatestArticles, type Article } from "@/lib/fetchArticles";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
-import ArticlesFeed from "./_components/ArticlesFeed";
+import Image from "next/image";
+import { FilAriane } from "@/components/FilAriane";
+import { A_LIRE_DABORD } from "@/data/alaune";
+import { tousLesArticles } from "@/lib/articles";
 import { buildPageMetadata, getCanonicalUrl } from "@/lib/seo";
+import { insecables } from "@/lib/typo";
+import { ListeArticles } from "./_components/ListeArticles";
+import styles from "./articles.module.css";
+
+export const revalidate = 600;
 
 const pagePath = "/articles";
 const pageUrl = getCanonicalUrl(pagePath);
-const pageTitle = "Articles";
-const fullTitle = "Articles | Maximilien Herr";
+const fullTitle = "Articles de Maximilien Herr : tests, actus et reportages tech";
 const pageDescription =
-  "Derniers articles publiés sur Frandroid, DroidSoft et Le Café du Geek.";
+  "Tests de produits, actus et reportages de Maximilien Herr, publiés depuis 2020 dans Le Café du Geek, DroidSoft, Frandroid et Hardware & Co.";
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: pageTitle,
+  title: "Articles",
   description: pageDescription,
   ogTitle: fullTitle,
-  keywords: [
-    "articles",
-    "Frandroid",
-    "DroidSoft",
-    "Le Café du Geek",
-    "portfolio",
-  ],
 });
 
-const INITIAL_PER_SOURCE = 10;
+/** Les mois écrits dans la page ; les autres arrivent quand on les demande. */
+const MOIS_AFFICHES = 3;
 
 export default async function ArticlesPage() {
-  const breadcrumbItems = [
-    { name: "Accueil", url: getCanonicalUrl("/") },
-    { name: "Articles", url: pageUrl },
-  ];
+  const articles = await tousLesArticles();
+  const mois = [...new Set(articles.map((a) => a.date.slice(0, 7)))];
+  const premiers = articles.filter((a) => mois.slice(0, MOIS_AFFICHES).includes(a.date.slice(0, 7)));
 
-  let initial: Article[] = [];
-  let initialHasMore = false;
-  try {
-    initial = await getAllLatestArticles({
-      perDroidsoft: INITIAL_PER_SOURCE,
-      perLcdg: INITIAL_PER_SOURCE,
-      perFrandroid: INITIAL_PER_SOURCE,
-      maxTotal: INITIAL_PER_SOURCE * 3 + 6,
-      page: 1,
-    });
-    const paginableCount = initial.filter(
-      (a) => a.source === "DroidSoft" || a.source === "Le Café du Geek",
-    ).length;
-    initialHasMore = paginableCount >= INITIAL_PER_SOURCE;
-  } catch (error) {
-    console.warn("[articles/page] latest articles fetch failed:", error);
-  }
-
-  const articlesJsonLd = {
+  const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: fullTitle,
@@ -61,14 +39,17 @@ export default async function ArticlesPage() {
     url: pageUrl,
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: initial.length,
-      itemListElement: initial.slice(0, 12).map((article, index) => ({
+      numberOfItems: articles.length,
+      itemListElement: articles.slice(0, 12).map((article, index) => ({
         "@type": "ListItem",
         position: index + 1,
         item: {
           "@type": "Article",
-          name: article.title,
+          headline: article.titre,
           url: article.url,
+          datePublished: article.date,
+          author: { "@id": "https://maximilienherr.fr#person" },
+          publisher: { "@type": "Organization", name: article.media },
         },
       })),
     },
@@ -76,31 +57,34 @@ export default async function ArticlesPage() {
 
   return (
     <>
-      <Breadcrumb items={breadcrumbItems} />
+      <FilAriane pages={[{ nom: "Articles", href: pagePath }]} />
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articlesJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <main className="articlesPage">
-        <div className="inner">
-          <span className="kicker">04 · Sur le kiosque</span>
-          <h1 className="page-title">Mes derniers articles parus.</h1>
-          <p className="page-sub">
-            Flux unifié des publications sur Frandroid, DroidSoft et Le Café
-            du Geek — branché aux flux RSS et à l&apos;API WordPress, mis à
-            jour automatiquement. Filtre par média et scroll infini.
-          </p>
-
-          <ArticlesFeed
-            initial={initial}
-            initialPage={1}
-            initialHasMore={initialHasMore}
-            perSource={INITIAL_PER_SOURCE}
-          />
-        </div>
-
-        <ExploreAlso currentPath="/articles" />
-      </main>
+      <ListeArticles premiers={premiers} total={articles.length}>
+        <section className={styles.choix} aria-labelledby="a-lire">
+          <div className="w">
+            <h2 id="a-lire">À lire d’abord</h2>
+            <div>
+              {A_LIRE_DABORD.map((a, i) => (
+                <a key={a.url} href={a.url}>
+                  <Image
+                    src={a.image}
+                    alt={a.description}
+                    width={960}
+                    height={540}
+                    sizes="(max-width: 700px) 95vw, 390px"
+                    priority={i === 0}
+                  />
+                  <h3>{insecables(a.titre)}</h3>
+                  <p>{a.mention}</p>
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      </ListeArticles>
     </>
   );
 }

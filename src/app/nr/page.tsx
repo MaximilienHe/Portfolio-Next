@@ -1,41 +1,33 @@
-﻿import "./style.css";
 import Image from "next/image";
 import type { Metadata } from "next";
 import Link from "next/link";
 import images from "@/data/images";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
-import { buildPageMetadata, getCanonicalUrl } from "@/lib/seo";
+import { FilAriane } from "@/components/FilAriane";
+import prose from "@/components/prose.module.css";
+import { buildPageMetadata } from "@/lib/seo";
 
 const { numeriqueResponsable } = images;
 const pagePath = "/nr";
-const pageUrl = getCanonicalUrl(pagePath);
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: "Numérique Responsable",
+  title: "Numérique responsable",
   description:
     "Approche et réalisations de Maximilien Herr autour du numérique responsable et de la sobriété logicielle.",
-  ogTitle: "Numérique Responsable | Maximilien Herr",
+  ogTitle: "Numérique responsable | Maximilien Herr",
   ogDescription: "Optimisations, hackathon et bonnes pratiques en sobriété numérique.",
   type: "article",
   keywords: ["numérique responsable", "sobriété logicielle", "performance", "green IT"],
-  imageAlt: "Bannière Numérique Responsable",
+  imageAlt: "Bannière Numérique responsable",
 });
 
 export default function Nr() {
-  const breadcrumbItems = [
-    { name: "Accueil", url: getCanonicalUrl("/") },
-    { name: "Numérique Responsable", url: pageUrl },
-  ];
-
   return (
     <>
-      <Breadcrumb items={breadcrumbItems} />
-      <section className="nr">
-        <div className="inner">
-          <h1>Numérique Responsable</h1>
-
+      <FilAriane pages={[{ nom: "Numérique responsable", href: pagePath }]} />
+      <div className="w" style={{ paddingTop: 72, paddingBottom: 88 }}>
+        <h1 className="h1">Numérique responsable</h1>
+        <article className={prose.prose} style={{ maxWidth: 680, marginTop: 48 }}>
           <h2>Le numérique responsable : penser performance et efficience</h2>
           <p>
             Je n&apos;aborde pas le numérique responsable par idéologie, ni comme un
@@ -69,7 +61,7 @@ export default function Nr() {
           <h2>Applications concrètes dans mes réalisations</h2>
           <p>
             Dans&nbsp;
-            <Link href="/projets/droidsoft-app/#GreenIT">DroidSoft</Link>
+            <Link href="/projets/droidsoft-app">DroidSoft</Link>
             , l&apos;un des enjeux majeurs a été la sobriété logicielle. En évaluant le
             coût énergétique de chaque dépendance, j&apos;ai limité l&apos;ajout de
             bibliothèques externes et favorisé des composants natifs, plus
@@ -88,7 +80,7 @@ export default function Nr() {
           <h2>Participation à un hackathon dédié</h2>
           <p>
             En début de 2<sup>e</sup> année de BUT, nous nous sommes rendus à Lyon
-            pour les Journées du Numérique Responsable, ponctuées d&apos;un hackathon
+            pour les Journées du Numérique responsable, ponctuées d&apos;un hackathon
             d&apos;une journée. L&apos;exercice consistait à concevoir un prototype en
             quelques heures et à le défendre devant un jury et les autres
             participants. Le&nbsp;
@@ -113,9 +105,8 @@ export default function Nr() {
             faisant du numérique responsable un atout pour la durabilité et la
             compétitivité des solutions.
           </p>
-        </div>
-      </section>
-      <ExploreAlso currentPath="/nr" />
+        </article>
+      </div>
     </>
   );
 }

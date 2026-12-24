@@ -1,0 +1,75 @@
+.pied {
+  background: var(--cacao);
+  color: var(--creme);
+}
+
+.bande {
+  height: 96px;
+  background: var(--mocha) url("/images/2026/marbre/bande.webp") center / cover;
+}
+
+.corps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px 64px;
+  padding-top: 56px;
+  padding-bottom: 48px;
+}
+
+.titre {
+  max-width: 520px;
+  font-size: clamp(28px, 3vw, 38px);
+}
+
+.texte {
+  max-width: 500px;
+  margin: 16px 0 26px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.mail {
+  margin-top: 18px;
+  font-size: 20px;
+}
+
+.liens {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.liens a {
+  padding: 10px 0;
+}
+
+.bas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 32px;
+  padding-top: 14px;
+  padding-bottom: 28px;
+  font-size: 15px;
+  color: var(--sable);
+}
+
+.bas nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+
+.bas a {
+  padding: 10px 0;
+  text-decoration: none;
+}
+
+.bas a:hover {
+  text-decoration: underline;
+}
+
+.bas p {
+  padding: 10px 0;
+}

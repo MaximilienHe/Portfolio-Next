@@ -1,0 +1,72 @@
+.tete {
+  padding-top: 72px;
+  padding-bottom: 48px;
+}
+
+.tete p {
+  max-width: 620px;
+  margin-top: 18px;
+  font-size: 20px;
+}
+
+.billets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 48px 28px;
+  padding-bottom: 88px;
+}
+
+.billets > p {
+  grid-column: 1 / -1;
+  font-size: 19px;
+}
+
+.billets > a {
+  text-decoration: none;
+}
+
+.billets img {
+  width: 100%;
+  margin-bottom: 18px;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.billets h2 {
+  margin: 6px 0 10px;
+  font-size: 27px;
+}
+
+.billets a:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.billet {
+  padding-top: 28px;
+  padding-bottom: 88px;
+}
+
+.billet > a {
+  font-size: 16px;
+}
+
+.billet h1 {
+  max-width: 900px;
+  margin: 24px 0 18px;
+}
+
+.billet > img {
+  width: min(680px, 100%);
+  margin-top: 36px;
+  border-radius: 4px;
+}
+
+.billet > article,
+.billet > section {
+  max-width: 680px;
+  margin-top: 48px;
+}

@@ -2,43 +2,28 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import "./app.css";
 import Header from "@/common/header";
 import Footer from "@/common/footer";
-import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/seo";
+import { MENU, MENU_BAS, PROFILS } from "@/data/site";
+import { DEFAULT_OG_IMAGE, getCanonicalUrl, SITE_URL } from "@/lib/seo";
 
-// Self-hosted fonts (latin subset). Évite tout fetch réseau pendant le build
-// — nécessaire pour les builds Docker offline / arm64 sous qemu.
-const lora = localFont({
-  src: [
-    { path: "../assets/fonts/Lora-Variable.woff2", weight: "400 600", style: "normal" },
-    { path: "../assets/fonts/Lora-Italic.woff2", weight: "400", style: "italic" },
-  ],
-  variable: "--font-lora",
-  display: "swap",
-});
-
-const poppins = localFont({
-  src: [
-    { path: "../assets/fonts/Poppins-300.woff2", weight: "300", style: "normal" },
-    { path: "../assets/fonts/Poppins-400.woff2", weight: "400", style: "normal" },
-    { path: "../assets/fonts/Poppins-500.woff2", weight: "500", style: "normal" },
-    { path: "../assets/fonts/Poppins-600.woff2", weight: "600", style: "normal" },
-    { path: "../assets/fonts/Poppins-700.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-poppins",
+// Polices servies par le site lui-même : aucune requête vers l'extérieur,
+// ni pendant la construction de l'image Docker, ni chez le visiteur.
+const texte = localFont({
+  src: "../assets/fonts/SchibstedGrotesk-Variable.woff2",
+  weight: "400 900",
+  variable: "--font-texte",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default:
-      "Maximilien Herr | Ingénieur Logiciel & Journaliste Tech | Portfolio",
+    default: "Maximilien Herr, doctorant en IA et journaliste tech",
     template: "%s | Maximilien Herr",
   },
   description:
-    "Maximilien Herr, ingénieur logiciel et journaliste tech (Frandroid, DroidSoft, Le Café du Geek). Découvrez mon portfolio : projets, CV, compétences et articles.",
+    "Maximilien Herr prépare une thèse en intelligence artificielle à Clermont-Ferrand et écrit sur la tech pour Le Café du Geek, DroidSoft, Frandroid et Hardware & Co.",
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -49,7 +34,7 @@ export const metadata: Metadata = {
         url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Bannière portfolio Maximilien Herr, ingénieur logiciel et journaliste tech",
+        alt: "Maximilien Herr, doctorant en IA et journaliste tech",
       },
     ],
   },
@@ -71,11 +56,15 @@ const personSchema = {
   url: SITE_URL,
   "@id": "https://maximilienherr.fr#person",
   image: "https://maximilienherr.fr/photo.jpg",
-  jobTitle: "Ingénieur Logiciel",
+  jobTitle: ["Doctorant en intelligence artificielle", "Journaliste tech"],
   worksFor: {
     "@type": "Organization",
     name: "Smartfluence",
   },
+  affiliation: [
+    { "@type": "ResearchOrganization", name: "LIMOS" },
+    { "@type": "ResearchOrganization", name: "CleRMa" },
+  ],
   alumniOf: [
     {
       "@type": "EducationalOrganization",
@@ -87,74 +76,28 @@ const personSchema = {
     },
   ],
   knowsAbout: [
-    "développement web",
     "intelligence artificielle",
+    "IA explicable",
     "machine learning",
     "journalisme tech",
-    "Node.js",
+    "développement web",
     "Python",
-    "React",
     "Next.js",
   ],
-  sameAs: [
-    "https://www.linkedin.com/in/maximilien-herr",
-    "https://github.com/MaximilienHe",
-    "https://www.frandroid.com/author/aximilietech",
-    "https://droidsoft.fr/author/micmac/",
-    "https://lecafedugeek.fr/author/maximilien/",
-    "https://www.clubic.com/auteur/457398-maximilien-herr.html",
-    "https://x.com/Maximilien_Herr",
-    "https://muckrack.com/maximilien-herr",
-  ],
+  sameAs: PROFILS,
 };
 
 const siteNavigationSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  itemListElement: [
-    {
+  itemListElement: [{ href: "/", nom: "Accueil" }, ...MENU, ...MENU_BAS.slice(0, 2)].map(
+    ({ href, nom }, i) => ({
       "@type": "SiteNavigationElement",
-      position: 1,
-      name: "Accueil",
-      url: "https://maximilienherr.fr/",
-    },
-    {
-      "@type": "SiteNavigationElement",
-      position: 2,
-      name: "Projets",
-      url: "https://maximilienherr.fr/projets",
-    },
-    {
-      "@type": "SiteNavigationElement",
-      position: 3,
-      name: "Blog",
-      url: "https://maximilienherr.fr/blog",
-    },
-    {
-      "@type": "SiteNavigationElement",
-      position: 4,
-      name: "Articles",
-      url: "https://maximilienherr.fr/articles",
-    },
-    {
-      "@type": "SiteNavigationElement",
-      position: 5,
-      name: "Numérique Responsable",
-      url: "https://maximilienherr.fr/nr",
-    },
-    {
-      "@type": "SiteNavigationElement",
-      position: 6,
-      name: "Contact",
-      url: "https://maximilienherr.fr/contact",
-    },
-    {
-      "@type": "SiteNavigationElement",
-      position: 7,
-      name: "CV",
-      url: "https://maximilienherr.fr/cv",
-    },
-  ],
+      position: i + 1,
+      name: nom,
+      url: getCanonicalUrl(href),
+    }),
+  ),
 };
 
 const webSiteSchema = {
@@ -163,8 +106,7 @@ const webSiteSchema = {
   url: SITE_URL,
   name: "Maximilien Herr",
   inLanguage: "fr-FR",
-  description:
-    "Portfolio de Maximilien Herr, ingénieur logiciel et journaliste tech.",
+  description: "Le site de Maximilien Herr, doctorant en IA et journaliste tech.",
   about: {
     "@id": "https://maximilienherr.fr#person",
   },
@@ -192,14 +134,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="fr"
-      className={`${lora.variable} ${poppins.variable}`}
-    >
-      <body className="layout-root">
+    <html lang="fr" className={texte.variable}>
+      <body>
+        <a className="bt brun evite" href="#contenu">
+          Aller au contenu
+        </a>
         <Header />
-        <main className="layout-content">{children}</main>
-        <Footer />
+        <main id="contenu">{children}</main>
+        <Footer annee={new Date().getFullYear()} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}

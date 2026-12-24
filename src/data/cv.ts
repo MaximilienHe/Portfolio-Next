@@ -9,7 +9,7 @@ export const cvData = {
   },
 
   quote:
-    "Développeur et futur ingénieur informatique, je construis des solutions à l'intersection du software, de la data et de l'IA, tout en poursuivant une activité de journalisme tech. Cette double casquette me permet d'allier rigueur technique, vision produit et communication claire.",
+    "Doctorant en intelligence artificielle et développeur, je construis des outils qui mêlent logiciel, données et IA, tout en poursuivant une activité de journaliste tech. Cette double casquette me permet d'allier rigueur technique, vision produit et communication claire.",
 
   languages: [
     { name: "Anglais", level: "C1" },

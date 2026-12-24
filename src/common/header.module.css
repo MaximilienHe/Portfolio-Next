@@ -1,0 +1,135 @@
+.barre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  max-width: 1240px;
+  min-height: 76px;
+  margin: 0 auto;
+  padding: 14px 24px;
+}
+
+.marque {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--titre);
+  font-size: 21px;
+  text-decoration: none;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav a {
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav a:hover,
+.nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+}
+
+.burger,
+.fermer {
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 24px 24px 4px 4px;
+  cursor: pointer;
+}
+
+.burger {
+  display: none;
+  background: var(--cacao);
+  color: var(--creme);
+}
+
+.fermer {
+  display: flex;
+  background: var(--creme);
+  color: var(--cacao);
+}
+
+.plein {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  background: var(--cacao);
+  color: var(--creme);
+}
+
+.plein[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 10px 20px;
+}
+
+.liste {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 28px 20px;
+}
+
+.liste a {
+  padding: 16px 0;
+  border-top: 1px solid var(--mocha);
+  font-family: var(--titre);
+  font-size: 42px;
+  line-height: 1.1;
+  text-decoration: none;
+}
+
+.liste a[aria-current] {
+  color: var(--sable);
+}
+
+.liste span {
+  display: block;
+  margin-top: 4px;
+  font: 400 16px/1.4 var(--texte);
+  color: var(--sable);
+}
+
+.bande {
+  flex: 0 0 128px;
+  background: var(--mocha) url("/images/2026/marbre/bande.webp") center / cover;
+}
+
+@media (max-width: 760px) {
+  .nav {
+    display: none;
+  }
+
+  .burger {
+    display: flex;
+  }
+
+  .barre {
+    min-height: 64px;
+    padding: 10px 20px;
+  }
+}

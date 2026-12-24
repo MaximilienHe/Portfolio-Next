@@ -1,0 +1,220 @@
+/* Texte long : fiches projet, billets de blog, numérique responsable. */
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2 {
+  margin: 56px 0 16px;
+  font-size: 34px;
+}
+
+.prose h3 {
+  margin: 36px 0 12px;
+  font-size: 24px;
+}
+
+.prose h4 {
+  margin: 28px 0 8px;
+  font: 700 18px/1.3 var(--texte);
+}
+
+.prose p,
+.prose li {
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.prose p {
+  margin-bottom: 16px;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 20px;
+  padding-left: 22px;
+}
+
+.prose li {
+  padding: 3px 0;
+}
+
+.prose li::marker {
+  color: var(--mocha);
+}
+
+.prose img {
+  margin: 28px 0;
+  border-radius: 4px;
+}
+
+.prose iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  margin: 12px 0 28px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cacao);
+}
+
+.prose code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ivoire);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.88em;
+  overflow-wrap: anywhere;
+}
+
+.prose pre {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: var(--cacao);
+  color: var(--creme);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  overflow-wrap: normal;
+}
+
+.prose blockquote {
+  margin: 24px 0;
+  padding-left: 22px;
+  border-left: 3px solid var(--caramel);
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  margin: 0 0 24px;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--sable);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--sable);
+}
+
+/* Logos des outils et lien vers le code, en fin de fiche. */
+.prose :global(.logo) {
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.prose :global(.logos) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 24px 0;
+}
+
+.prose :global(.sources) a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.prose :global(.sources) a p {
+  order: 1;
+  margin: 0;
+}
+
+.encadre {
+  margin: 28px 0;
+  padding: 20px 24px;
+  border-radius: 4px;
+  background: var(--ivoire);
+}
+
+.encadre strong {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.encadre > :last-child {
+  margin-bottom: 0;
+}
+
+.bandeau {
+  display: flex;
+  gap: 14px;
+  margin: 28px 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+}
+
+.bandeau figure {
+  flex: 0 0 min(320px, 80%);
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.bandeau img {
+  margin: 0;
+}
+
+.bandeau figcaption {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--mocha);
+}
+
+.schema {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.schema div {
+  padding: 18px;
+  border-radius: 4px;
+  background: var(--ivoire);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.schema b {
+  display: block;
+  font-size: 17px;
+}
+
+.schema div:first-child {
+  grid-column: 1 / -1;
+  background: var(--cacao);
+  color: var(--creme);
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .prose h2 {
+    margin-top: 44px;
+    font-size: 29px;
+  }
+
+  .schema {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

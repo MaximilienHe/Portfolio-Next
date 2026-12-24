@@ -1,0 +1,192 @@
+.tete {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 32px 64px;
+  align-items: end;
+  padding-top: 72px;
+  padding-bottom: 56px;
+}
+
+.tete p {
+  margin-bottom: 24px;
+  font-size: 20px;
+}
+
+/* --- Frise --- */
+.frise {
+  padding: 56px 0 64px;
+  background: var(--cacao);
+  color: var(--creme);
+}
+
+.frise h2 {
+  margin-bottom: 32px;
+  font-size: 34px;
+}
+
+.axe {
+  display: grid;
+  grid-template-columns: minmax(0, 132px) minmax(0, 1fr);
+  gap: 14px 20px;
+}
+
+.annees {
+  position: relative;
+  height: 24px;
+  font-size: 15px;
+  color: var(--sable);
+}
+
+.annees span {
+  position: absolute;
+}
+
+.categorie {
+  display: contents;
+}
+
+.categorie b {
+  padding-top: 12px;
+  font-weight: 600;
+}
+
+.categorie > div {
+  display: grid;
+  gap: 8px;
+}
+
+.piste {
+  position: relative;
+  height: 50px;
+  border-radius: 4px;
+  background: var(--espresso);
+}
+
+.piste i {
+  font-style: normal;
+  white-space: pre;
+}
+
+.barre,
+.dehors {
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 50px;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.barre {
+  padding: 0 12px;
+  overflow: hidden;
+  border-radius: 4px;
+  color: var(--cacao);
+}
+
+.creme .barre {
+  background: var(--creme);
+}
+
+.sable .barre {
+  background: var(--sable);
+}
+
+.ivoire .barre {
+  background: #f0e0c8;
+}
+
+/* --- Détail --- */
+.colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 56px 64px;
+  padding-top: 80px;
+  padding-bottom: 88px;
+}
+
+.colonnes h2 {
+  margin-bottom: 20px;
+  font-size: 34px;
+}
+
+.poste {
+  padding: 20px 0 26px;
+  border-top: 2px solid var(--cacao);
+}
+
+.poste h3 {
+  font-size: 24px;
+}
+
+.poste p {
+  margin-top: 8px;
+}
+
+.outils {
+  margin: 0;
+}
+
+.outils div {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 14px 0;
+  border-top: 1px solid var(--caramel);
+}
+
+.outils div:first-child {
+  border-top: 2px solid var(--cacao);
+}
+
+.outils dt {
+  color: var(--mocha);
+}
+
+.outils dd {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .tete {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+
+  .axe {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .axe > div:first-child {
+    display: none;
+  }
+
+  .annees {
+    font-size: 13px;
+  }
+
+  .barre,
+  .dehors {
+    font-size: 14px;
+  }
+
+  .barre {
+    padding: 0 7px;
+  }
+
+  .barre i {
+    display: none;
+  }
+
+  .colonnes {
+    padding-top: 48px;
+    padding-bottom: 56px;
+  }
+
+  .outils div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

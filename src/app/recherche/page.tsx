@@ -1,201 +1,100 @@
-"use client";
-// src/app/recherche/page.tsx
-// Page de résultats de recherche, full client-side
-
-import "./style.css";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { search, type SearchEntry, type SearchResult } from "@/lib/search";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
-import { loadSearchIndex } from "@/lib/searchIndexClient";
+import { LigneArticle } from "@/components/LigneArticle";
+import { MENU, MENU_BAS } from "@/data/site";
+import { tousLesArticles } from "@/lib/articles";
+import { articleCorrespond, correspond, enMots } from "@/lib/articles/texte";
+import { getAllEntries, getProjets } from "@/lib/content";
+import { getCanonicalUrl } from "@/lib/seo";
+import styles from "./recherche.module.css";
 
-const TYPE_LABELS: Record<string, string> = {
-  page: "Page",
-  projet: "Projet",
-  blog: "Blog",
-  article: "Article",
+export const metadata: Metadata = {
+  title: "Recherche",
+  description: "Chercher dans les projets, les articles et les pages du site de Maximilien Herr.",
+  alternates: { canonical: getCanonicalUrl("/recherche") },
+  robots: { index: false, follow: true },
 };
 
-// Couleurs alignées sur la charte (cacao/caramel/mocha/espresso)
-const TYPE_COLORS: Record<string, string> = {
-  page: "#A8865E",
-  projet: "#6B4F35",
-  blog: "#3D2817",
-  article: "#2D1F14",
-};
+const ARTICLES_MAX = 60;
 
-function toInternalPath(url: string): string | null {
-  if (url.startsWith("/")) return url;
+type Resultat = { href: string; nom: string; texte: string };
 
-  if (typeof window === "undefined") return null;
+export default async function Recherche({ searchParams }: { searchParams: { q?: string | string[] } }) {
+  const q = String(searchParams.q ?? "").slice(0, 100);
+  const mots = enMots(q);
 
-  try {
-    const parsed = new URL(url);
-    if (parsed.origin !== window.location.origin) return null;
-    return `${parsed.pathname}${parsed.search}${parsed.hash}`;
-  } catch {
-    return null;
-  }
-}
+  const projets: Resultat[] = getProjets()
+    .filter((p) => correspond(mots, p.title, p.nom ?? "", p.resume ?? "", p.techno ?? "", (p.tags ?? []).join(" ")))
+    .map((p) => ({ href: `/projets/${p.slug}`, nom: p.nom ?? p.title, texte: p.resume ?? p.description }));
+  const billets: Resultat[] = getAllEntries("blog")
+    .filter((b) => !b.noindex && correspond(mots, b.title, b.description, (b.tags ?? []).join(" ")))
+    .map((b) => ({ href: `/blog/${b.slug}`, nom: b.title, texte: b.description }));
+  const pages: Resultat[] = [...MENU.map((p) => ({ ...p, texte: p.detail })), ...MENU_BAS.map((p) => ({ ...p, texte: "" }))]
+    .filter((p) => p.href !== "/recherche" && correspond(mots, p.nom, p.texte));
+  const articles = (await tousLesArticles()).filter((a) => articleCorrespond(a, mots));
 
-function SearchResults() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const q = searchParams.get("q") || "";
-  const [index, setIndex] = useState<SearchEntry[] | null>(null);
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [inputValue, setInputValue] = useState(q);
-
-  // Charger l'index
-  useEffect(() => {
-    loadSearchIndex()
-      .then(setIndex)
-      .catch(console.error);
-  }, []);
-
-  // Rechercher quand l'index ou la query change
-  useEffect(() => {
-    if (!index) return;
-    const query = inputValue || q;
-    if (query.trim()) {
-      setResults(search(index, query, 30));
-    } else {
-      setResults([]);
-    }
-  }, [index, inputValue, q]);
-
-  // Sync inputValue avec le query param au mount
-  useEffect(() => {
-    if (q && !inputValue) setInputValue(q);
-  }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    for (const result of results.slice(0, 8)) {
-      const internalPath = toInternalPath(result.url);
-      if (internalPath) router.prefetch(internalPath);
-    }
-  }, [results, router]);
-
-  const activeQuery = inputValue || q;
+  const total = projets.length + billets.length + pages.length + articles.length;
 
   return (
-    <>
-      <Breadcrumb
-        items={[
-          { name: "Accueil", url: "https://maximilienherr.fr" },
-          { name: "Recherche", url: "https://maximilienherr.fr/recherche" },
-        ]}
-      />
-
-      <section className="recherche-page">
-        <div className="container">
-          <h1>Recherche</h1>
-
-          <div className="recherche-input-wrap">
-            <input
-              type="search"
-              className="recherche-input"
-              placeholder="Rechercher un projet, une page, un article…"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              autoFocus
-            />
-          </div>
-
-          {activeQuery.trim() && (
-            <p className="recherche-count">
-              {results.length} résultat{results.length !== 1 ? "s" : ""} pour
-              &laquo;&nbsp;{activeQuery}&nbsp;&raquo;
-            </p>
-          )}
-
-          <div className="recherche-results">
-            {results.map((r) => {
-              const internalPath = toInternalPath(r.url);
-
-              const cardContent = (
-                <>
-                  <div className="recherche-result-header">
-                    <span
-                      className="recherche-result-type"
-                      style={{
-                        backgroundColor: TYPE_COLORS[r.type] || "#888",
-                      }}
-                    >
-                      {TYPE_LABELS[r.type] || r.type}
-                    </span>
-                    <span
-                      className="recherche-result-title"
-                      dangerouslySetInnerHTML={{ __html: r.highlightedTitle }}
-                    />
-                  </div>
-                  <span
-                    className="recherche-result-desc"
-                    dangerouslySetInnerHTML={{
-                      __html: r.highlightedDescription,
-                    }}
-                  />
-                  <span className="recherche-result-url">{r.url}</span>
-                </>
-              );
-
-              if (!internalPath) {
-                return (
-                  <a
-                    key={r.url}
-                    href={r.url}
-                    className="recherche-result-card"
-                  >
-                    {cardContent}
-                  </a>
-                );
-              }
-
-              return (
-                <Link
-                  key={r.url}
-                  href={internalPath}
-                  className="recherche-result-card"
-                  onMouseEnter={() => router.prefetch(internalPath)}
-                  onFocus={() => router.prefetch(internalPath)}
-                >
-                  {cardContent}
-                </Link>
-              );
-            })}
-          </div>
-
-          {activeQuery.trim() && results.length === 0 && index && (
-            <div className="recherche-empty">
-              <p>
-                Aucun résultat trouvé. Essayez avec d&apos;autres termes ou
-                explorez les sections ci-dessous.
-              </p>
-            </div>
-          )}
+    <div className={`w ${styles.page}`}>
+      <h1 className="h1">Recherche</h1>
+      <form action="/recherche" role="search">
+        <label htmlFor="q">Un projet, un produit, une marque</label>
+        <div>
+          <input id="q" name="q" type="search" defaultValue={q} autoComplete="off" />
+          <button type="submit" className="bt brun">
+            Chercher
+          </button>
         </div>
-      </section>
+      </form>
 
-      <ExploreAlso currentPath="/recherche" />
-    </>
+      {mots.length ? (
+        <p className={styles.compte} role="status">
+          {total ? `${total} résultat${total > 1 ? "s" : ""}` : "Aucun résultat"} pour «&nbsp;{q}&nbsp;»
+        </p>
+      ) : null}
+      {mots.length && !total ? <p>Essayez un mot plus court, une marque ou un langage.</p> : null}
+
+      {mots.length ? (
+        <>
+          <Groupe titre="Pages" resultats={pages} />
+          <Groupe titre="Projets" resultats={projets} />
+          <Groupe titre="Blog" resultats={billets} />
+          {articles.length ? (
+            <section className={styles.groupe}>
+              <h2>Articles</h2>
+              <div>
+                {articles.slice(0, ARTICLES_MAX).map((a) => (
+                  <LigneArticle key={a.url} article={a} annee />
+                ))}
+                {articles.length > ARTICLES_MAX ? (
+                  <p className={styles.reste}>
+                    Seuls les {ARTICLES_MAX} plus récents sont affichés. Précisez la recherche pour
+                    trouver les autres.
+                  </p>
+                ) : null}
+              </div>
+            </section>
+          ) : null}
+        </>
+      ) : null}
+    </div>
   );
 }
 
-export default function RecherchePage() {
+function Groupe({ titre, resultats }: { titre: string; resultats: Resultat[] }) {
+  if (!resultats.length) return null;
   return (
-    <Suspense
-      fallback={
-        <section className="recherche-page">
-          <div className="container">
-            <h1>Recherche</h1>
-            <p>Chargement…</p>
-          </div>
-        </section>
-      }
-    >
-      <SearchResults />
-    </Suspense>
+    <section className={styles.groupe}>
+      <h2>{titre}</h2>
+      <div>
+        {resultats.map((r) => (
+          <Link key={r.href} href={r.href}>
+            <h3>{r.nom}</h3>
+            <p>{r.texte}</p>
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

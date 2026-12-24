@@ -1,64 +1,60 @@
-﻿import "./style.css";
 import type { Metadata } from "next";
-import Quote from "./_sections/quote";
-import Xp from "./_sections/xp";
-import Skills from "./_sections/skills";
-import Interest from "./_sections/interest";
-import Formations from "./_sections/formations";
-import Download from "./_sections/download";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
-import { buildPageMetadata, getCanonicalUrl } from "@/lib/seo";
+import { FilAriane } from "@/components/FilAriane";
+import { COMPETENCES, ETUDES, INGENIERIE, JOURNALISME } from "@/data/parcours";
+import { CV_PDF } from "@/data/site";
+import { buildPageMetadata } from "@/lib/seo";
+import { Frise } from "./_sections/frise";
+import { Postes } from "./_sections/postes";
+import styles from "./parcours.module.css";
 
 const pagePath = "/cv";
-const pageUrl = getCanonicalUrl(pagePath);
-const pageTitle = "CV";
+
+export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: pageTitle,
-  description: "CV de Maximilien Herr : expériences, formations, compétences et domaines d'intérêt.",
-  ogTitle: "Maximilien Herr - CV",
+  title: "Parcours et CV",
+  description:
+    "Le parcours de Maximilien Herr : thèse en intelligence artificielle, ingénieur chez Smartfluence, diplôme de l’ISIMA et journaliste tech depuis 2020. CV à télécharger en PDF.",
+  ogTitle: "Parcours et CV de Maximilien Herr",
   type: "profile",
-  keywords: ["cv", "ingénieur logiciel", "journaliste tech", "compétences"],
 });
 
-export default function Cv() {
-  const breadcrumbItems = [
-    { name: "Accueil", url: getCanonicalUrl("/") },
-    { name: "CV", url: pageUrl },
-  ];
-
+export default function Parcours() {
   return (
     <>
-      <Breadcrumb items={breadcrumbItems} />
-      <h1 className="cv-page-title">CV de Maximilien Herr</h1>
-      <div className="cv-quick-nav-wrap">
-        <nav className="cv-quick-nav" aria-label="Navigation rapide CV">
-          <a href="#cv-xp">Expériences</a>
-          <a href="#cv-formations">Formation</a>
-          <a href="#cv-skills">Compétences</a>
-          <a href="#cv-interest">Centres d&apos;intérêt</a>
-          <a href="#cv-download">Téléchargement</a>
-        </nav>
+      <FilAriane pages={[{ nom: "Parcours", href: pagePath }]} />
+      <div className={`w ${styles.tete}`}>
+        <h1 className="h1">Parcours</h1>
+        <div>
+          <p>
+            J’ai commencé à écrire sur la tech à 16&nbsp;ans, en 2020. J’ai appris à en fabriquer
+            juste après, au Puy-en-Velay puis à l’ISIMA. Je n’ai jamais arrêté l’un pour l’autre.
+          </p>
+          <a className="bt brun" href={CV_PDF} download="HERR_Maximilien_-_CV.pdf">
+            Télécharger le CV en PDF
+          </a>
+        </div>
       </div>
-      <Quote />
-      <div id="cv-xp">
-        <Xp />
+
+      <Frise />
+
+      <div className={`w ${styles.colonnes}`}>
+        <Postes titre="Recherche et ingénierie" postes={INGENIERIE} />
+        <Postes titre="Journalisme" postes={JOURNALISME} />
+        <Postes titre="Études" postes={ETUDES} />
+        <section>
+          <h2>Ce que j’utilise</h2>
+          <dl className={styles.outils}>
+            {COMPETENCES.map(([domaine, outils]) => (
+              <div key={domaine}>
+                <dt>{domaine}</dt>
+                <dd>{outils}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
-      <div id="cv-formations">
-        <Formations />
-      </div>
-      <div id="cv-skills">
-        <Skills />
-      </div>
-      <div id="cv-interest">
-        <Interest />
-      </div>
-      <div id="cv-download">
-        <Download />
-      </div>
-      <ExploreAlso currentPath="/cv" />
     </>
   );
 }

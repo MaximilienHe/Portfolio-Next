@@ -1,73 +1,32 @@
-﻿import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
-import "./style.css";
-import { getAllEntries } from "@/lib/content";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
-import logos from "@/data/logos";
+import type { Metadata } from "next";
+import { FilAriane } from "@/components/FilAriane";
+import { VisuelProjet } from "@/components/visuels/VisuelProjet";
+import { getProjets } from "@/lib/content";
 import { buildPageMetadata, getCanonicalUrl } from "@/lib/seo";
+import { ListeProjets } from "./_components/ListeProjets";
+import { Vitrine } from "./_components/Vitrine";
+import styles from "./projets.module.css";
 
 const pagePath = "/projets";
 const pageUrl = getCanonicalUrl(pagePath);
-const pageTitle = "Projets";
-const fullTitle = "Projets | Portfolio de Maximilien Herr";
-const pageDescription = "Sélection de projets logiciels, applications et expérimentations techniques.";
-
-const projectLogoAltLabels: Partial<Record<keyof typeof logos, string>> = {
-  htmlLogo: "HTML5",
-  cssLogo: "CSS3",
-  javascriptLogo: "JavaScript",
-  phpLogo: "PHP",
-  mysqlLogo: "MySQL",
-  nextjsLogo: "Next.js",
-  cppLogo: "C++",
-  pythonLogo: "Python",
-  visualStudioLogo: "Visual Studio",
-  gitLogo: "Git",
-  vuejsLogo: "Vue.js",
-  redisLogo: "Redis",
-  excelLogo: "Microsoft Excel",
-  wordLogo: "Microsoft Word",
-  androidStudioLogo: "Android Studio",
-  kotlinLogo: "Kotlin",
-  xamppLogo: "XAMPP",
-  nodeLogo: "Node.js",
-  dockerLogo: "Docker",
-  esp32Logo: "ESP32",
-  droidSoft: "DroidSoft",
-  icdg: "LCDG",
-  threeDsMaxLogo: "3ds Max",
-  substancePainterLogo: "Substance Painter",
-  unrealLogo: "Unreal Engine",
-};
-
-function getProjectLogoAlt(logoKey: keyof typeof logos): string {
-  const readableLabel =
-    projectLogoAltLabels[logoKey] ??
-    logoKey
-      .replace(/Logo$/, "")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .trim();
-
-  return `Logo ${readableLabel}`;
-}
+const fullTitle = "Projets de Maximilien Herr : web, IA, objets connectés et jeux";
+const pageDescription =
+  "Les projets de Maximilien Herr depuis 2021 : outils web utilisés tous les jours, agent d’échecs entraîné par renforcement, panneau LED de tram, applications Android et travaux d’école.";
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: pageTitle,
+  title: "Projets",
   description: pageDescription,
   ogTitle: fullTitle,
-  keywords: ["projets", "portfolio", "applications", "open-source"],
 });
 
-export default function Projets() {
-  const projects = getAllEntries("projets");
+const FONDS = ["couverture-2", "couverture-3", "slack", "couverture"];
 
-  const breadcrumbItems = [
-    { name: "Accueil", url: getCanonicalUrl("/") },
-    { name: "Projets", url: pageUrl },
-  ];
+export default function Projets() {
+  const projets = getProjets();
+  const vedettes = projets
+    .filter((p) => p.vedette)
+    .sort((a, b) => (a.vedette ?? 0) - (b.vedette ?? 0));
 
   const listJsonLd = {
     "@context": "https://schema.org",
@@ -77,8 +36,8 @@ export default function Projets() {
     url: pageUrl,
     mainEntity: {
       "@type": "ItemList",
-      numberOfItems: projects.length,
-      itemListElement: projects.map((project, index) => ({
+      numberOfItems: projets.length,
+      itemListElement: projets.map((project, index) => ({
         "@type": "ListItem",
         position: index + 1,
         item: {
@@ -93,90 +52,69 @@ export default function Projets() {
 
   return (
     <>
-      <Breadcrumb items={breadcrumbItems} />
+      <FilAriane pages={[{ nom: "Projets", href: pagePath }]} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(listJsonLd) }}
       />
-      <section className="projets">
-        <span className="kicker">Rubrique · Réalisations</span>
-        <h1>Projets techniques sélectionnés</h1>
+      <div className={`w ${styles.tete}`}>
+        <h1 className="h1">Projets</h1>
         <p>
-          Cette sélection couvre plusieurs contextes : web, logiciel, data,
-          embarqué. Chaque page projet détaille la stack, le périmètre, les
-          compromis et les résultats pour garder un niveau de lecture concret.
+          {projets.length} réalisations depuis 2021&nbsp;: des outils utilisés tous les jours, des
+          jeux et des travaux d’école.
         </p>
-
-        {projects.map((project, idx) => (
-          <Link key={project.slug} href={`/projets/${project.slug}`} className="linkProject">
-            <div className="projectCard">
-              {project.cover ? (
-                <div className="projectCardImage">
-                  <Image
-                    src={project.cover}
-                    alt={project.seoTitle ?? project.title}
-                    fill
-                    quality={68}
-                    sizes="(max-width: 767px) calc(100vw - 2rem), 340px"
-                    style={{ objectFit: "cover" }}
-                    loading={idx === 0 ? "eager" : "lazy"}
-                    priority={idx === 0}
-                    fetchPriority={idx === 0 ? "high" : "auto"}
-                    decoding="async"
-                  />
-                </div>
-              ) : (
-                <div className="projectCardPlaceholder" aria-hidden />
-              )}
-              <div className="projectContent">
-                <h3 className="projectTitle">{project.seoTitle ?? project.title}</h3>
-                <p className="projectDescription">{project.seoDescription ?? project.description}</p>
-                {project.tags?.length ? (
-                  <div className="projectTags">
-                    {project.tags.map((tag) => (
-                      <span key={tag} className="tagBadge">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-                <div className="languages">
-                  {(project.logos ?? []).map((logoKey) => {
-                    const typedLogoKey = logoKey as keyof typeof logos;
-                    const logo = logos[typedLogoKey];
-                    if (!logo) return null;
-                    return (
-                      <Image
-                        key={logoKey}
-                        src={logo.image}
-                        width={logo.width}
-                        height={logo.height}
-                        quality={70}
-                        alt={getProjectLogoAlt(typedLogoKey)}
-                        sizes="70px"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    );
-                  })}
-                </div>
-                {project.date ? (
-                  <div className="projectMetaRow">
-                    <span className="projectMeta">
-                      {new Date(project.date).toLocaleDateString("fr-FR", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                      })}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </Link>
-        ))}
-      </section>
-      <ExploreAlso currentPath="/projets" />
+      </div>
+      <Vitrine
+        projets={vedettes.map((p, i) => ({
+          slug: p.slug,
+          nom: PRESENTATIONS[p.slug]?.nom ?? p.nom ?? p.title,
+          texte: PRESENTATIONS[p.slug]?.texte ?? p.description,
+          fond: `/images/2026/marbre/${FONDS[i % FONDS.length]}.webp`,
+          visuel: (
+            <VisuelProjet
+              visuel={p.visuel ?? ""}
+              nom={p.nom ?? p.title}
+              id={`vitrine-${p.slug}`}
+              className={styles.capture}
+            />
+          ),
+        }))}
+      />
+      <ListeProjets
+        projets={projets.map((p) => ({
+          slug: p.slug,
+          annee: p.date.slice(0, 4),
+          nom: p.nom ?? p.title,
+          resume: p.resume ?? p.description,
+          techno: p.techno ?? "",
+          categorie: p.categorie ?? "",
+          vignette: p.vignette ?? p.cover ?? "",
+        }))}
+      />
     </>
   );
 }
+
+/** Textes du défilé, un peu plus longs que ceux de la liste. */
+const PRESENTATIONS: Record<string, { nom: string; texte: string }> = {
+  "t2c-screen": {
+    nom: "T2C-Screen",
+    texte:
+      "Les prochains trams de Clermont-Ferrand, en direct sur un panneau LED, un widget Android et le web. Une seule API sert les trois.",
+  },
+  "chess-obscur-web": {
+    nom: "Chess Obscur",
+    texte:
+      "Une variante d’échecs avec parades et captures au hasard, jouable en ligne contre un agent que j’ai entraîné.",
+  },
+  "slack-bot-lcdg": {
+    nom: "Slack Bot LCDG",
+    texte:
+      "Le bot qui suit les marques et les produits testés par la rédaction du Café du Geek. Il tourne en production.",
+  },
+  "droidsoft-app": {
+    nom: "DroidSoft App",
+    texte:
+      "Le média DroidSoft dans une application Android, avec un thème sombre pour les écrans OLED.",
+  },
+};

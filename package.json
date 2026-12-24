@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "test:articles": "tsx --test src/lib/fetchArticles.test.ts",
+    "test:articles": "tsx --test src/lib/fetchArticles.test.ts src/lib/articles/articles.test.ts",
     "generate-version": "node scripts/generate-version.mjs",
     "generate-cv": "tsx scripts/generate-cv.ts",
     "predev": "node scripts/generate-version.mjs",
@@ -13,8 +13,6 @@
     "build": "next build",
     "start": "next start",
     "export": "next build",
-    "purge:app-css": "node scripts/purge-app-css.mjs",
-    "purge:app-css:replace": "node scripts/purge-app-css.mjs --replace",
     "seo:check": "tsx scripts/seo-check.ts"
   },
   "dependencies": {
