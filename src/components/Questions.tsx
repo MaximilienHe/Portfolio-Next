@@ -1,3 +1,4 @@
+import { insecables } from "@/lib/typo";
 import prose from "./prose.module.css";
 
 type Faq = { question: string; answer: string }[];
@@ -23,8 +24,8 @@ export function Questions({ faq }: { faq?: Faq }) {
       <h2 id="questions">Questions fréquentes</h2>
       {faq.map(({ question, answer }) => (
         <div key={question}>
-          <h3>{question}</h3>
-          <p>{answer}</p>
+          <h3>{insecables(question)}</h3>
+          <p>{insecables(answer)}</p>
         </div>
       ))}
     </section>

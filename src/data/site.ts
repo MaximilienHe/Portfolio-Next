@@ -26,9 +26,8 @@ export const MENU = [
   { href: "/contact", nom: "Contact", detail: "Un produit à tester, une question" },
 ];
 
-/** Pages secondaires, en bas de page seulement. */
+/** Pages secondaires, en bas de page. Y ajouter le blog (« /blog ») dès son premier billet. */
 export const MENU_BAS = [
-  { href: "/blog", nom: "Blog" },
   { href: "/nr", nom: "Numérique responsable" },
   { href: "/recherche", nom: "Recherche" },
 ];

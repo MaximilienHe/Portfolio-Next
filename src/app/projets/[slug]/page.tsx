@@ -128,7 +128,7 @@ export default async function ProjetPage({ params }: { params: { slug: string } 
       <div className={styles.scene}>
         <div>
           <VisuelProjet
-            visuel={project.visuel ?? project.cover ?? "/banniere_dev_redac.png"}
+            visuel={project.visuel ?? project.cover ?? "/images/2026/marbre/couverture-2.webp"}
             nom={nom}
             id="fiche"
             prioritaire

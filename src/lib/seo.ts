@@ -4,7 +4,7 @@ export const CANONICAL_PROTOCOL = "https";
 export const CANONICAL_HOST = "maximilienherr.fr";
 export const SITE_URL = `${CANONICAL_PROTOCOL}://${CANONICAL_HOST}`;
 export const SITE_NAME = "Maximilien Herr";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/banniere_dev_redac.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/images/2026/partage.jpg`;
 
 function normalizePath(pathname: string): string {
   const raw = pathname.trim();

@@ -90,7 +90,7 @@ const personSchema = {
 const siteNavigationSchema = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  itemListElement: [{ href: "/", nom: "Accueil" }, ...MENU, ...MENU_BAS.slice(0, 2)].map(
+  itemListElement: [{ href: "/", nom: "Accueil" }, ...MENU, ...MENU_BAS.slice(0, 1)].map(
     ({ href, nom }, i) => ({
       "@type": "SiteNavigationElement",
       position: i + 1,

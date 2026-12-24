@@ -66,6 +66,12 @@
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 761px) {
+  .prose p code {
+    white-space: nowrap;
+  }
+}
+
 .prose pre {
   margin: 0 0 24px;
   padding: 18px 20px;

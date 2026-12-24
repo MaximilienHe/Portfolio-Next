@@ -8,7 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages = [
     { path: "", lastModified: "2026-12-24", priority: 1 },
     { path: "/projets", lastModified: "2026-12-24", priority: 0.7 },
-    { path: "/blog", lastModified: "2026-12-24", priority: 0.7 },
     { path: "/articles", lastModified: "2026-12-24", priority: 0.7 },
     { path: "/cv", lastModified: "2026-12-24", priority: 0.7 },
     { path: "/contact", lastModified: "2026-12-24", priority: 0.7 },
@@ -39,6 +38,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     }));
+
+  // La page du blog n'apparaît qu'avec un premier billet.
+  if (blog.length) blog.unshift({ ...blog[0], url: `${base}/blog`, priority: 0.7 });
 
   return [...staticUrls, ...blog, ...projets];
 }

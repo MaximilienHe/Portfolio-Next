@@ -18,6 +18,37 @@ Compose file; other services and the original Compose configuration are preserve
 
 Article regression checks: `npm run test:articles`.
 
+## Modifier le contenu
+
+| Quoi | Où |
+| --- | --- |
+| Coordonnées, menu, profils | `src/data/site.ts` |
+| Articles et projets mis en avant (accueil, « À lire d'abord ») | `src/data/alaune.ts` |
+| Postes, études, compétences, frise | `src/data/parcours.ts` |
+| CV en PDF | `src/data/cv.ts` |
+| Un projet | `content/projets/<adresse>.mdx` |
+| Couleurs, polices, boutons | `src/app/globals.css` |
+
+Pour ajouter un projet, copier une fiche existante. L'en-tête porte ce que la page
+Projets affiche : `nom`, `resume`, `techno`, `categorie` (`web`, `objet`, `jeu` ou
+`algo`), `vignette` (360 × 240) et, au choix, `visuel`, `role`, `cadre`, `periode`,
+`code`, `chapo`. `vedette: 1` à `4` le place dans le défilé. Le MDX n'accepte que
+du texte dans les composants, pas de JavaScript (`prop="…"`, jamais `prop={…}`).
+
+Le blog n'est lié nulle part tant qu'il est vide : au premier billet, l'ajouter à
+`MENU_BAS` dans `src/data/site.ts`.
+
+## La liste d'articles
+
+`src/data/articles.json` est le point de départ. En production, le serveur la
+complète seul : une passe toutes les 10 minutes au plus, seulement si quelqu'un
+visite le site, avec une seule page d'archive par média, et 6 heures de pause au
+premier refus. Aucune page n'attend un média pour s'afficher.
+
+- `ARTICLES_DIR` : dossier où la liste et les photos sont gardées (`/donnees/articles`
+  dans l'image Docker, sur un volume pour survivre aux mises à jour).
+- `ARTICLES_SYNC` : `0` coupe la mise à jour, `1` la force en développement.
+
 ## Getting Started
 
 First, run the development server:

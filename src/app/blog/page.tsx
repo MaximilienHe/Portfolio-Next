@@ -13,19 +13,23 @@ const pageTitle = "Blog";
 const fullTitle = "Blog | Maximilien Herr";
 const pageDescription = "Notes techniques, retours d'expérience et analyses produit.";
 
+const billets = () => getAllEntries("blog").filter((post) => !post.noindex);
+
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
   title: pageTitle,
   description: pageDescription,
   ogTitle: fullTitle,
   keywords: ["blog", "retours d'expérience", "articles techniques", "tech"],
+  // Rien à montrer aux moteurs de recherche tant que le blog est vide.
+  robots: billets().length ? undefined : { index: false, follow: true },
   extraAlternates: {
     types: { "application/rss+xml": `${pageUrl}/rss.xml` },
   },
 });
 
 export default function BlogIndex() {
-  const posts = getAllEntries("blog").filter((post) => !post.noindex);
+  const posts = billets();
   const blogJsonLd = {
     "@context": "https://schema.org",
     "@type": "Blog",
