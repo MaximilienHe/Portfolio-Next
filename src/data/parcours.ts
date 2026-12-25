@@ -43,8 +43,9 @@ export const INGENIERIE: Poste[] = [
   },
   {
     nom: "Smartfluence",
-    role: "Ingénieur Big Data et IA",
+    role: "Ingénieur Big Data et IA, en alternance",
     debut: "2023-09",
+    fin: "2026-08",
     texte:
       "Architecture des outils internes, collecte et analyse de plus de 2 millions de chaînes et de profils, chaîne de déploiement et supervision.",
     points: [
