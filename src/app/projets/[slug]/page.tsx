@@ -137,13 +137,17 @@ export default async function ProjetPage({ params }: { params: { slug: string } 
       </div>
 
       <div className={`w ${styles.lecture}`}>
-        <nav className={styles.plan} aria-label="Dans cette page">
-          {plan.map(({ id, texte }) => (
-            <a key={id} href={`#${id}`}>
-              {texte}
-            </a>
-          ))}
-        </nav>
+        {plan.length ? (
+          <nav className={styles.plan} aria-label="Dans cette page">
+            {plan.map(({ id, texte }) => (
+              <a key={id} href={`#${id}`}>
+                {texte}
+              </a>
+            ))}
+          </nav>
+        ) : (
+          <div />
+        )}
         <div>
           <article className={prose.prose}>{content}</article>
           <Questions faq={project.faq} />

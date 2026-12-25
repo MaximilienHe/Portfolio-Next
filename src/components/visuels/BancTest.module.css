@@ -1,0 +1,67 @@
+.scene {
+  width: 88%;
+  height: auto;
+}
+
+.charge {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transform: scaleY(0.18);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .charge {
+    animation: vide 8s linear infinite;
+  }
+
+  .courbe {
+    stroke-dasharray: 1;
+    animation: trace 8s linear infinite;
+  }
+
+  .appli {
+    animation: ouvre 7.2s ease-in-out infinite;
+  }
+
+  .wifi {
+    animation: emet 1.6s ease-in-out infinite;
+  }
+}
+
+/* La batterie et la courbe avancent ensemble, puis tout repart du plein. */
+@keyframes vide {
+  0% {
+    transform: scaleY(1);
+  }
+  88%,
+  100% {
+    transform: scaleY(0.18);
+  }
+}
+
+@keyframes trace {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  88%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ouvre {
+  0%,
+  16%,
+  100% {
+    fill: #c4a687;
+  }
+  8% {
+    fill: #6b4f35;
+  }
+}
+
+@keyframes emet {
+  50% {
+    opacity: 0.25;
+  }
+}
