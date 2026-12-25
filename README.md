@@ -12,9 +12,17 @@ Requires an authenticated `gh` CLI, Python `paramiko`, and the NAS host key
 already present in `~/.ssh/known_hosts`. The script waits for the Docker workflow,
 asks for the SSH password with hidden input, and deploys the exact SHA image to
 the existing portfolio Compose service on `Maximilien@192.168.1.52` (override with
-`--host`). It checks both article batches and restores the previous image if
-verification fails. It retains `portfolio-release.override.yml` beside the NAS
+`--host`). It checks every page of the sitemap and the article list, and restores
+the previous image if verification fails. It retains `portfolio-release.override.yml` beside the NAS
 Compose file; other services and the original Compose configuration are preserved.
+
+With an SSH key on an account that can use Docker, once the workflow is green:
+
+```sh
+ssh <user>@192.168.1.52 sh -s <full-commit-SHA> < scripts/deploy-portfolio-remote.sh
+```
+
+The article list and photos live in the `donnees` volume, kept between releases.
 
 Article regression checks: `npm run test:articles`.
 

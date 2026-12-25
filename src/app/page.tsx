@@ -5,7 +5,7 @@ import { GRAND_ARTICLE, PROJETS_ACCUEIL } from "@/data/alaune";
 import { LINKEDIN } from "@/data/site";
 import { derniersArticles } from "@/lib/articles";
 import { cleUrl } from "@/lib/articles/texte";
-import { MEDIAS, TYPES } from "@/lib/articles/types";
+import { TYPES } from "@/lib/articles/types";
 import { getProjets } from "@/lib/content";
 import { insecables } from "@/lib/typo";
 import styles from "./accueil.module.css";
@@ -49,7 +49,7 @@ export default async function Accueil() {
             <h1>Maximilien Herr, doctorant en IA et journaliste tech</h1>
             <p>
               Je prépare une thèse à Clermont-Ferrand, entre l’université et Smartfluence. J’écris
-              aussi pour Le Café du Geek, DroidSoft, Frandroid et Hardware&nbsp;&amp;&nbsp;Co.
+              aussi pour Le Café du Geek, DroidSoft et Frandroid.
             </p>
             <a className="bt" href={LINKEDIN}>
               Discuter sur LinkedIn
@@ -94,7 +94,7 @@ export default async function Accueil() {
           <ul>
             <li>
               <Link href="/articles">
-                Mes articles <span>{MEDIAS.length} médias</span>
+                Mes articles <span>depuis 2020</span>
               </Link>
             </li>
             <li>

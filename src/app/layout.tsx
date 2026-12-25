@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     template: "%s | Maximilien Herr",
   },
   description:
-    "Maximilien Herr prépare une thèse en intelligence artificielle à Clermont-Ferrand et écrit sur la tech pour Le Café du Geek, DroidSoft, Frandroid et Hardware & Co.",
+    "Maximilien Herr prépare une thèse en intelligence artificielle à Clermont-Ferrand et écrit sur la tech pour Le Café du Geek, DroidSoft et Frandroid.",
   openGraph: {
     type: "website",
     url: SITE_URL,

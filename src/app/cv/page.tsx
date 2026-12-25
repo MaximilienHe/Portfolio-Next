@@ -23,9 +23,9 @@ const ARTICLES = 4;
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: "CV",
+  title: "CV de doctorant en IA et journaliste",
   description:
-    "Le CV de Maximilien Herr, doctorant en intelligence artificielle, ingénieur chez Smartfluence et journaliste tech : expériences, études, compétences, projets et articles récents.",
+    "Le CV de Maximilien Herr, doctorant en intelligence artificielle et journaliste tech : expériences, enseignement, études, compétences et projets.",
   ogTitle: "CV de Maximilien Herr",
   type: "profile",
 });

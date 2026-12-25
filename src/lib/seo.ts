@@ -33,6 +33,9 @@ type BuildPageMetadataInput = {
   extraAlternates?: Omit<NonNullable<Metadata["alternates"]>, "canonical">;
 };
 
+/** Au-delà, Google coupe le titre : on garde alors le sujet de la page plutôt que le nom du site. */
+const TITRE_MAX = 60;
+
 export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
   const canonical = getCanonicalUrl(input.path);
   const image = input.image ?? DEFAULT_OG_IMAGE;
@@ -40,7 +43,8 @@ export function buildPageMetadata(input: BuildPageMetadataInput): Metadata {
   const ogDescription = input.ogDescription ?? input.description;
 
   return {
-    title: input.title,
+    title:
+      `${input.title} | ${SITE_NAME}`.length > TITRE_MAX ? { absolute: input.title } : input.title,
     description: input.description,
     alternates: {
       canonical,
