@@ -12,7 +12,7 @@
   --creme: #f5ebdc;
   --ivoire: #f8f0e8;
 
-  --titre: var(--font-titre, "Young Serif"), Georgia, "Times New Roman", serif;
+  --titre: var(--font-titre), Georgia, "Times New Roman", serif;
   --texte: var(--font-texte), "Segoe UI", Arial, sans-serif;
 }
 

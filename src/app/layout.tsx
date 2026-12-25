@@ -16,6 +16,13 @@ const texte = localFont({
   display: "swap",
 });
 
+const titre = localFont({
+  src: "../assets/fonts/YoungSerif-Regular.woff2",
+  weight: "400",
+  variable: "--font-titre",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -134,7 +141,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" className={texte.variable}>
+    <html lang="fr" className={`${texte.variable} ${titre.variable}`}>
       <body>
         <a className="bt brun evite" href="#contenu">
           Aller au contenu
