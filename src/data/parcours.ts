@@ -19,12 +19,27 @@ export const PRESENTATION =
 
 export const INGENIERIE: Poste[] = [
   {
-    // Avec sa date de début, par exemple debut: "2026-10", la thèse entre aussi dans la frise.
     nom: "Thèse en intelligence artificielle",
     court: "Thèse",
-    role: "Doctorant CIFRE, au LIMOS et chez Smartfluence",
+    role: "Doctorant CIFRE, LIMOS, CleRMa et Smartfluence",
+    debut: "2026-09",
     texte:
-      "Je travaille sur l’IA explicable : recommander un créateur à une marque, et savoir dire pourquoi. Avec le LIMOS et le CleRMa.",
+      "Je travaille sur l’IA explicable : recommander un créateur à une marque, et savoir dire pourquoi.",
+    points: [
+      "Sujet : apprentissage de représentations communes sous contraintes métier pour l’appariement explicable entre campagnes et créateurs en marketing d’influence.",
+    ],
+  },
+  {
+    nom: "Enseignement",
+    role: "Université Clermont Auvergne, ISIMA et IAE",
+    debut: "2026-09",
+    texte:
+      "Le shell en première année de licence et l’introduction à l’IA à l’ISIMA. En 2027, le portfolio de compétences en master de marketing à l’IAE, puis des TP d’analyse de données à l’ISIMA.",
+    points: [
+      "L1 informatique : initiation au shell.",
+      "Première année d’ingénieur, ISIMA : introduction à l’IA, et TP d’analyse de données pour les apprentis (mai et juin 2027).",
+      "M2 Marketing opérationnel et digital, IAE : portfolio de compétences (janvier à mars 2027).",
+    ],
   },
   {
     nom: "Smartfluence",
@@ -60,12 +75,6 @@ export const INGENIERIE: Poste[] = [
 ];
 
 export const JOURNALISME: Poste[] = [
-  {
-    nom: "Hardware & Co",
-    role: "Rédacteur",
-    debut: "2026-10",
-    texte: "Un premier dossier, écrit après le Snapdragon Summit 2026 à Hawaï.",
-  },
   {
     nom: "Frandroid",
     role: "Pigiste",
@@ -139,5 +148,5 @@ export const A_COTE = "Judo en compétition, pendant plus de sept ans.";
 export const FRISE: { nom: string; ton: "creme" | "sable" | "ivoire"; postes: Poste[] }[] = [
   { nom: "Études", ton: "creme", postes: ETUDES },
   { nom: "Journalisme", ton: "sable", postes: JOURNALISME },
-  { nom: "Ingénierie", ton: "ivoire", postes: INGENIERIE },
+  { nom: "Recherche et ingénierie", ton: "ivoire", postes: INGENIERIE },
 ];

@@ -13,9 +13,9 @@ export const revalidate = 86400;
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: "Parcours",
+  title: "Parcours, de l’ISIMA à la thèse en IA",
   description:
-    "Le parcours de Maximilien Herr : thèse en intelligence artificielle, ingénieur chez Smartfluence, diplôme de l’ISIMA et journaliste tech depuis 2020.",
+    "Le parcours de Maximilien Herr : thèse en intelligence artificielle au LIMOS, ingénieur chez Smartfluence, diplômé de l’ISIMA et journaliste tech depuis 2020.",
   ogTitle: "Le parcours de Maximilien Herr",
   type: "profile",
 });
