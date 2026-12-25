@@ -1,4 +1,4 @@
-export const MEDIAS = ["Le Café du Geek", "DroidSoft", "Frandroid", "Hardware & Co"] as const;
+export const MEDIAS = ["Le Café du Geek", "DroidSoft", "Frandroid", "Clubic", "Hardware & Co"] as const;
 export type Media = (typeof MEDIAS)[number];
 
 export const TYPES = {

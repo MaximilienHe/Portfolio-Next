@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { LigneArticle } from "@/components/LigneArticle";
+import { Mosaique } from "@/components/CarteArticle";
 import { articleCorrespond, enMots, moisEnLettres } from "@/lib/articles/texte";
 import { FILTRES, type Article } from "@/lib/articles/types";
 import styles from "../articles.module.css";
@@ -78,8 +78,9 @@ export function ListeArticles({
         <div>
           <h1 className="h1">Articles</h1>
           <p>
-            Des tests de produits, des actus et des reportages, publiés depuis 2020 dans quatre
-            médias français.
+            J’écris sur la tech depuis 2020. Surtout des tests de produits, mais aussi des actus, des
+            reportages de salon et quelques dossiers, avec un faible assumé pour les jeux de mots
+            dans les titres.
           </p>
         </div>
         {/* Sans JavaScript, le formulaire mène à la page de recherche. */}
@@ -100,6 +101,9 @@ export function ListeArticles({
               chargerTout();
             }}
           />
+          <p>
+            Dans {total} articles du Café du Geek, de DroidSoft, de Frandroid et de Clubic.
+          </p>
         </form>
       </div>
 
@@ -138,9 +142,7 @@ export function ListeArticles({
           {!trouves.length && !attente ? (
             <p>Essayez une marque ou un type de produit, comme Samsung, tablette ou NAS.</p>
           ) : null}
-          {trouves.slice(0, vus).map((a) => (
-            <LigneArticle key={a.url} article={a} annee />
-          ))}
+          {trouves.length ? <Mosaique articles={trouves.slice(0, vus)} egales annee /> : null}
           {trouves.length > vus ? (
             <button type="button" className={`bt brun ${styles.plus}`} onClick={() => setVus(vus + PAR_PAGE)}>
               Voir plus d’articles
@@ -185,19 +187,13 @@ function Mois({ cle, articles }: { cle: string; articles: Article[] }) {
   return (
     <section className={`w ${styles.mois}`} aria-labelledby={`mois-${cle}`}>
       <h2 id={`mois-${cle}`}>{moisEnLettres(cle)}</h2>
-      <div>
-        {affiches.map((a) => (
-          <LigneArticle key={a.url} article={a} />
-        ))}
-        {replies.length ? (
-          <details className={styles.replies}>
-            <summary>{replies.length} bons plans publiés ce mois-là</summary>
-            {replies.map((a) => (
-              <LigneArticle key={a.url} article={a} />
-            ))}
-          </details>
-        ) : null}
-      </div>
+      <Mosaique articles={affiches} />
+      {replies.length ? (
+        <details className={styles.replies}>
+          <summary>{replies.length} bons plans publiés ce mois-là</summary>
+          <Mosaique articles={replies} egales />
+        </details>
+      ) : null}
     </section>
   );
 }

@@ -26,7 +26,7 @@ export function Frise() {
   const estCourte = (poste: Poste) => largeurDe(poste) < 0.8;
 
   const barre = (poste: Poste) => {
-    const { nom, court, debut, fin } = poste;
+    const { id, nom, court, debut, fin } = poste;
     const gauche = rang(debut!);
     const courte = estCourte(poste);
     const annee = debut!.slice(0, 4);
@@ -37,7 +37,14 @@ export function Frise() {
       </>
     );
     return (
-      <span key={nom}>
+      <a
+        key={id}
+        id={`barre-${id}`}
+        className={styles.lien}
+        href={`#${id}`}
+        data-passage={`date-${id}`}
+        style={{ "--quand": (gauche / duree).toFixed(2) } as React.CSSProperties}
+      >
         <span
           className={styles.barre}
           style={{ left: position(gauche), width: position(largeurDe(poste)) }}
@@ -49,18 +56,18 @@ export function Frise() {
             {texte}
           </span>
         ) : null}
-      </span>
+      </a>
     );
   };
 
   return (
-    <section className={styles.frise}>
+    <section className={styles.frise} data-frise>
       <div className="w">
         <h2>Deux métiers menés de front</h2>
-        {/* Tout ce que montre la frise est écrit juste en dessous. */}
-        <div className={styles.axe} aria-hidden="true">
+        <p className={styles.mode}>Touchez une période pour lire ce que j’y ai fait.</p>
+        <div className={styles.axe}>
           <div />
-          <div className={styles.annees}>
+          <div className={styles.annees} aria-hidden="true">
             {annees.map((annee) => (
               <span key={annee} style={{ left: position(annee - DEBUT) }}>
                 {annee}

@@ -22,7 +22,7 @@ export const MENU = [
   { href: "/projets", nom: "Projets", detail: "Outils, objets connectés, jeux et IA" },
   { href: "/articles", nom: "Articles", detail: "Tests, actus et reportages" },
   { href: "/parcours", nom: "Parcours", detail: "Expériences, études et CV" },
-  { href: "/contact", nom: "Contact", detail: "Un produit à tester, une question" },
+  { href: "/contact", nom: "Contact", detail: "Par mail ou sur LinkedIn" },
 ];
 
 /** Pages secondaires, en bas de page. Y ajouter le blog (« /blog ») dès son premier billet. */

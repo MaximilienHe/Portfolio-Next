@@ -25,6 +25,8 @@ const nextConfig = {
       },
       // L'ancien CV en PDF, encore lié depuis d'autres sites.
       { source: "/cv-generated.pdf", destination: "/cv", permanent: true },
+      // Projet retiré du site.
+      { source: "/projets/bingolem", destination: "/projets", permanent: true },
     ];
   },
   images: {

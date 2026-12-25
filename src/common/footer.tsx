@@ -26,7 +26,7 @@ export default function Footer({ annee }: { annee: number }) {
           </div>
         ) : (
           <div>
-            <h2 className={styles.titre}>Une question technique, un produit à tester&nbsp;?</h2>
+            <h2 className={styles.titre}>On en parle&nbsp;?</h2>
             <p className={styles.mail}>
               <a href={`mailto:${MAIL}`}>{MAIL}</a>
             </p>

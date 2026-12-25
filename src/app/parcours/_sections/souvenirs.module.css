@@ -1,0 +1,122 @@
+.souvenirs {
+  align-self: start;
+}
+
+.souvenirs h4 {
+  margin: 0;
+  font: 600 16px/1.4 var(--texte);
+}
+
+.souvenirs ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.souvenirs li a {
+  display: block;
+  padding: 5px 0;
+  font-size: 16px;
+  line-height: 1.35;
+  text-decoration-color: transparent;
+}
+
+.souvenirs li a:hover,
+.souvenirs li a:focus-visible {
+  text-decoration-color: var(--caramel);
+}
+
+/* Des tirages photo posés sur la table, un peu de travers. */
+.vrac {
+  position: relative;
+  aspect-ratio: 10 / 8;
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.vrac a {
+  position: absolute;
+  width: 58%;
+  border: 5px solid var(--ivoire);
+  border-radius: 5px;
+  box-shadow: 0 6px 20px rgb(45 31 20 / 0.22);
+  transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.vrac img {
+  width: 100%;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+
+.vrac a:nth-child(1) {
+  top: 0;
+  left: 0;
+  rotate: -4deg;
+  --depuis: 34% 60%;
+}
+
+.vrac a:nth-child(2) {
+  top: 20%;
+  right: 0;
+  rotate: 3deg;
+  --depuis: -34% 10%;
+}
+
+.vrac a:nth-child(3) {
+  bottom: 2%;
+  left: 7%;
+  rotate: -1.5deg;
+  --depuis: 24% -40%;
+}
+
+.vrac a:nth-child(4) {
+  right: 3%;
+  bottom: 0;
+  rotate: 4deg;
+  --depuis: -30% -50%;
+}
+
+/* Deux photos se partagent la place ; une seule la prend presque toute. */
+.vrac:has(a:last-child:nth-child(2)) {
+  aspect-ratio: 10 / 6.4;
+}
+
+.vrac a:only-child {
+  position: static;
+  display: block;
+  width: 92%;
+  rotate: -2deg;
+  --depuis: 0 0;
+}
+
+.vrac:has(a:only-child) {
+  aspect-ratio: auto;
+}
+
+.vrac a:hover,
+.souvenirs:has(li:nth-child(1) a:is(:hover, :focus-visible)) .vrac a:nth-child(1),
+.souvenirs:has(li:nth-child(2) a:is(:hover, :focus-visible)) .vrac a:nth-child(2),
+.souvenirs:has(li:nth-child(3) a:is(:hover, :focus-visible)) .vrac a:nth-child(3),
+.souvenirs:has(li:nth-child(4) a:is(:hover, :focus-visible)) .vrac a:nth-child(4) {
+  z-index: 2;
+  scale: 1.1;
+}
+
+/* Les photos partent d'un tas et s'étalent à mesure qu'on arrive dessus. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .vrac a {
+      animation: etale linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+@keyframes etale {
+  from {
+    translate: var(--depuis);
+    rotate: 0deg;
+  }
+}

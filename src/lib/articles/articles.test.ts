@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import sharp from "sharp";
 import base from "@/data/articles.json";
 import { ecrireEtat, etatVide, fusionner, lireEtat } from "./magasin";
-import { synchroniser } from "./synchro";
+import { copierUnePhoto, nomPhoto, synchroniser } from "./synchro";
 import { articleCorrespond, cleUrl, devinerType, enMots, nettoyerTitre } from "./texte";
 import type { Article } from "./types";
 
@@ -98,6 +99,67 @@ test("la synchronisation remonte une page à la fois, s'arrête à la fin et se 
 
     const ecrit = JSON.parse(await readFile(path.join(dossier, "articles.json"), "utf8"));
     assert.equal(ecrit.articles.length, 30);
+  } finally {
+    globalThis.fetch = vraiFetch;
+    console.warn = warn;
+    delete process.env.ARTICLES_DIR;
+    await rm(dossier, { recursive: true, force: true });
+  }
+});
+
+test("les photos arrivent une par une, en grand, sans insister après un refus", async () => {
+  const dossier = await mkdtemp(path.join(tmpdir(), "photos-"));
+  const { fetch: vraiFetch } = globalThis;
+  const { warn } = console;
+  process.env.ARTICLES_DIR = dossier;
+  console.warn = () => {};
+  const image = await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#a8865e" } }).jpeg().toBuffer();
+  const vus: string[] = [];
+  let refuse = true;
+  globalThis.fetch = (async (entree: RequestInfo | URL) => {
+    const url = String(entree);
+    vus.push(url);
+    if (url.includes("frandroid") && refuse) return new Response("", { status: 403 });
+    if (url === "https://droidsoft.fr/wp-content/b.jpg") return new Response("", { status: 404 });
+    return new Response(new Uint8Array(image));
+  }) as typeof fetch;
+  const article = (jour: number, url: string, photoDistante: string) =>
+    ({ date: `2026-12-0${jour}`, media: "DroidSoft" as const, type: "test" as const, titre: url, url, photoDistante });
+  try {
+    const deja = "https://droidsoft.fr/deja/";
+    await mkdir(path.join(dossier, "photos"));
+    await writeFile(path.join(dossier, "photos", `${nomPhoto(deja)}.webp`), "");
+    await ecrireEtat({
+      ...etatVide(),
+      articles: [
+        article(1, deja, "https://droidsoft.fr/wp-content/d-390x220.jpg"),
+        article(2, "https://lecafedugeek.fr/a/", "https://lecafedugeek.fr/wp-content/a-390x220.jpg"),
+        article(3, "https://droidsoft.fr/b/", "https://droidsoft.fr/wp-content/b-390x220.jpg"),
+        article(4, "https://www.frandroid.com/c/", "https://images.frandroid.com/c.jpg"),
+      ],
+    });
+    const debut = Date.parse("2026-12-24T10:00:00Z");
+    const photos = async () => (await lireEtat()).articles.map((a) => Boolean(a.grande));
+
+    await copierUnePhoto(debut);
+    assert.deepEqual(vus.splice(0), ["https://images.frandroid.com/c.jpg"], "le plus récent d'abord");
+    assert.deepEqual(await photos(), [true, false, false, false], "une photo déjà copiée sert sans rien demander");
+
+    await copierUnePhoto(debut);
+    assert.deepEqual(vus.splice(0), ["https://droidsoft.fr/wp-content/b.jpg", "https://droidsoft.fr/wp-content/b-390x220.jpg"]);
+    await copierUnePhoto(debut);
+    assert.deepEqual(vus.splice(0), ["https://lecafedugeek.fr/wp-content/a.jpg"], "l'original, pas la réduction");
+    await copierUnePhoto(debut);
+    assert.equal(vus.length, 0, "pause après un refus");
+
+    refuse = false;
+    await copierUnePhoto(debut + 7 * 3_600_000);
+    assert.deepEqual(await photos(), [true, true, true, true]);
+    const copie = await readFile(path.join(dossier, "photos", `${nomPhoto("https://lecafedugeek.fr/a/")}.webp`));
+    assert.equal((await sharp(copie).metadata()).width, 800);
+    vus.length = 0;
+    await copierUnePhoto(debut + 8 * 3_600_000);
+    assert.equal(vus.length, 0, "plus rien à faire");
   } finally {
     globalThis.fetch = vraiFetch;
     console.warn = warn;

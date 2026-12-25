@@ -1,0 +1,31 @@
+---
+title: "Banc de test Android - Mesures automatiques sur téléphone"
+seoTitle: "Banc de test Android : mesurer un téléphone en Python et ADB"
+seoDescription: "Un PC pilote le téléphone en Python et ADB : ouverture des applications, fluidité, benchmarks et autonomie, avec un tableau de bord pour comparer."
+description: "Un PC prend le contrôle d’un téléphone Android et enchaîne les mesures : applications, fluidité, benchmarks et autonomie."
+date: "2026-08-31"
+updated: "2026-12-25"
+priority: 1
+cover: "/images/2026/couvertures/banc-test-android.webp"
+canonical: "https://maximilienherr.fr/projets/banc-test-android"
+tags: ["python", "adb", "android", "benchmark", "vision"]
+draft: false
+nom: "Banc de test Android"
+resume: "Un PC qui mesure les téléphones tout seul"
+techno: "Python, ADB"
+categorie: "objet"
+cadre: "Projet personnel"
+periode: "Juillet et août 2026"
+vignette: "/images/2026/vignettes/banc-test-android.webp"
+visuel: "banc"
+---
+
+# Un banc de test pour les téléphones Android
+
+Quand je teste un téléphone, une partie du travail se répète : ouvrir les mêmes applications, lancer les mêmes benchmarks, regarder la batterie descendre. J'ai écrit un banc de test pour ça. Un PC prend le contrôle du téléphone et enchaîne les mesures : ouverture des applications, fluidité, benchmarks, autonomie.
+
+L'autonomie est la partie la plus délicate, parce qu'un câble branché recharge le téléphone et fausse tout. Le PC le pilote donc en Wi-Fi, et une prise connectée coupe le chargeur. Le téléphone suit ensuite le même usage varié que les autres, jusqu'à ce que sa batterie soit presque vide.
+
+Certains benchmarks n'exportent pas leur score. Le banc fait alors une capture d'écran, et un modèle de vision lit le chiffre. Je garde la capture pour pouvoir vérifier. Tout arrive dans un tableau de bord où je compare les téléphones.
+
+Le code, le déroulé exact du test et le calcul de la note restent privés.
