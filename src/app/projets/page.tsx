@@ -11,11 +11,11 @@ const pagePath = "/projets";
 const pageUrl = getCanonicalUrl(pagePath);
 const fullTitle = "Projets de Maximilien Herr : web, IA, objets connectés et jeux";
 const pageDescription =
-  "Les projets de Maximilien Herr depuis 2021 : outils web utilisés tous les jours, agent d’échecs entraîné par renforcement, panneau LED de tram, applications Android et travaux d’école.";
+  "Les projets de Maximilien Herr depuis 2021 : outils web, agent d’échecs entraîné par renforcement, panneau LED de tram et applications Android.";
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: "Projets",
+  title: "Projets web, IA et objets connectés",
   description: pageDescription,
   ogTitle: fullTitle,
 });

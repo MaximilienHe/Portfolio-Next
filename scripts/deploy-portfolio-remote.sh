@@ -46,8 +46,17 @@ expected_image="$(docker image inspect --format '{{.Id}}' "$image")"
 docker image tag "$previous_image" "$rollback_image"
 
 # The extra Compose file pins this service only; retain it for future releases.
+# The named volume keeps the article list and photos from one release to the next.
 write_override() {
-  printf 'services:\n  %s:\n    image: "%s"\n' "$service" "$1" > "$override"
+  cat > "$override" <<EOF
+services:
+  $service:
+    image: "$1"
+    volumes:
+      - donnees:/donnees
+volumes:
+  donnees:
+EOF
 }
 deployed=0
 rollback() {
@@ -71,20 +80,27 @@ run_release() {
   [ "$(docker inspect --format '{{.Image}}' "$container")" = "$expected_image" ]
   attempt=0
   until docker exec "$container" node -e '
+    const site = "http://127.0.0.1:3000";
+    const lire = async (chemin) => {
+      const r = await fetch(site + chemin, { signal: AbortSignal.timeout(30000) });
+      if (!r.ok) throw new Error(`${chemin}: ${r.status}`);
+      return r;
+    };
     (async () => {
-      for (const page of [1, 2]) {
-        const r = await fetch(`http://127.0.0.1:3000/api/latest-articles?perSource=10&page=${page}`, { signal: AbortSignal.timeout(30000) });
-        const data = await r.json();
-        if (!r.ok || !data.hasMore) throw new Error("Feed unavailable");
-        for (const source of ["DroidSoft", "Le Café du Geek", ...(page === 1 ? ["Frandroid"] : [])]) {
-          const count = data.articles.filter(a => a.source === source).length;
-          if (count !== 10) throw new Error(`${source}: ${count} articles on page ${page}`);
-          console.log(`${source}: ${count} articles on page ${page}`);
-        }
+      // Every public page listed in the sitemap must answer.
+      const plan = await (await lire("/sitemap.xml")).text();
+      const pages = [...plan.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+      if (pages.length < 20) throw new Error(`Only ${pages.length} pages in the sitemap`);
+      for (const page of pages) await lire(page);
+      console.log(`${pages.length} pages answer`);
+      // The article list must hold every outlet he writes for.
+      const articles = await (await lire("/api/articles")).json();
+      for (const media of ["DroidSoft", "Le Café du Geek", "Frandroid"]) {
+        const nombre = articles.filter((a) => a.media === media).length;
+        if (nombre < 10) throw new Error(`${media}: ${nombre} articles`);
+        console.log(`${media}: ${nombre} articles`);
       }
-      const page = await fetch("http://127.0.0.1:3000/articles", { signal: AbortSignal.timeout(30000) });
-      if (!page.ok) throw new Error("Articles page unavailable");
-    })().catch(error => { console.error(error.message); process.exit(1); });
+    })().catch((error) => { console.error(error.message); process.exit(1); });
   '; do
     attempt=$((attempt + 1))
     [ "$attempt" -lt 6 ] || return 1
