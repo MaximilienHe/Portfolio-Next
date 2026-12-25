@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CV_PDF, GITHUB, LINKEDIN, MAIL, MENU_BAS, X } from "@/data/site";
+import { GITHUB, LINKEDIN, MAIL, MENU_BAS, X } from "@/data/site";
 import { APP_VERSION } from "@/generated/app-version";
 import styles from "./footer.module.css";
 
@@ -36,9 +36,7 @@ export default function Footer({ annee }: { annee: number }) {
           {accueil ? <a href={`mailto:${MAIL}`}>{MAIL}</a> : <a href={LINKEDIN}>LinkedIn</a>}
           <a href={GITHUB}>GitHub</a>
           <a href={X}>X</a>
-          <a href={CV_PDF} download="HERR_Maximilien_-_CV.pdf">
-            Télécharger mon CV
-          </a>
+          <Link href="/cv">Mon CV</Link>
         </nav>
       </div>
       <div className={`w ${styles.bas}`}>

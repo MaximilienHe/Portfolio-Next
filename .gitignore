@@ -40,9 +40,6 @@ next-env.d.ts
 
 .claude
 
-# generated CV
-public/cv-generated.pdf
-
 # local temp files
 tmp_*
 *.tmp

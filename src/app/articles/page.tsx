@@ -14,11 +14,11 @@ const pagePath = "/articles";
 const pageUrl = getCanonicalUrl(pagePath);
 const fullTitle = "Articles de Maximilien Herr : tests, actus et reportages tech";
 const pageDescription =
-  "Tests de produits, actus et reportages de Maximilien Herr, publiés depuis 2020 dans Le Café du Geek, DroidSoft, Frandroid et Hardware & Co.";
+  "Tests de produits, actus et reportages de Maximilien Herr, publiés depuis 2020 dans Le Café du Geek, DroidSoft et Frandroid.";
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: "Articles",
+  title: "Articles tech, tests et reportages",
   description: pageDescription,
   ogTitle: fullTitle,
 });

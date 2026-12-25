@@ -3,9 +3,9 @@ import Link from "next/link";
 import { VisuelProjet } from "@/components/visuels/VisuelProjet";
 import { GRAND_ARTICLE, PROJETS_ACCUEIL } from "@/data/alaune";
 import { LINKEDIN } from "@/data/site";
-import { tousLesArticles } from "@/lib/articles";
+import { derniersArticles } from "@/lib/articles";
 import { cleUrl } from "@/lib/articles/texte";
-import { MEDIAS, TYPES } from "@/lib/articles/types";
+import { TYPES } from "@/lib/articles/types";
 import { getProjets } from "@/lib/content";
 import { insecables } from "@/lib/typo";
 import styles from "./accueil.module.css";
@@ -23,12 +23,10 @@ const profilePageSchema = {
 };
 
 export default async function Accueil() {
-  // Les quatre derniers articles illustrés, sans les bons plans, qui vieillissent vite.
-  const derniers = (await tousLesArticles())
-    .filter(
-      (a) => a.image && a.type !== "bon-plan" && a.type !== "guide" && cleUrl(a.url) !== cleUrl(GRAND_ARTICLE.url),
-    )
-    .slice(0, 4);
+  const derniers = await derniersArticles(
+    4,
+    (a) => Boolean(a.image) && cleUrl(a.url) !== cleUrl(GRAND_ARTICLE.url),
+  );
 
   return (
     <>
@@ -51,7 +49,7 @@ export default async function Accueil() {
             <h1>Maximilien Herr, doctorant en IA et journaliste tech</h1>
             <p>
               Je prépare une thèse à Clermont-Ferrand, entre l’université et Smartfluence. J’écris
-              aussi pour Le Café du Geek, DroidSoft, Frandroid et Hardware&nbsp;&amp;&nbsp;Co.
+              aussi pour Le Café du Geek, DroidSoft et Frandroid.
             </p>
             <a className="bt" href={LINKEDIN}>
               Discuter sur LinkedIn
@@ -78,7 +76,7 @@ export default async function Accueil() {
               </Link>
             </li>
             <li>
-              <Link href="/cv">
+              <Link href="/parcours">
                 Mon parcours <span>thèse, études, CV</span>
               </Link>
             </li>
@@ -96,7 +94,7 @@ export default async function Accueil() {
           <ul>
             <li>
               <Link href="/articles">
-                Mes articles <span>{MEDIAS.length} médias</span>
+                Mes articles <span>depuis 2020</span>
               </Link>
             </li>
             <li>

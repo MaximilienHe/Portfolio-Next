@@ -1,7 +1,10 @@
-import { FRISE, type Barre } from "@/data/parcours";
+import { FRISE, type Poste } from "@/data/parcours";
+import { enLignes } from "@/lib/dates";
 import styles from "../parcours.module.css";
 
 const DEBUT = 2018;
+/** Ce que prend un nom écrit à gauche de sa barre, en années, sur un téléphone. */
+const PLACE_DU_NOM = 2.6;
 
 /** Nombre d'années depuis janvier 2018. Une fin compte le mois en entier. */
 function rang(mois: string, fin = false): number {
@@ -18,20 +21,27 @@ export function Frise() {
   const annees: number[] = [];
   for (let annee = DEBUT; annee - DEBUT < duree - 0.3; annee += 2) annees.push(annee);
 
-  const barre = ({ nom, suite, debut, fin }: Barre) => {
-    const gauche = rang(debut);
-    const largeur = (fin ? rang(fin, true) : present) - gauche;
-    // Une barre trop courte porte son nom à sa gauche.
-    const courte = largeur < 0.8;
+  const largeurDe = ({ debut, fin }: Poste) => (fin ? rang(fin, true) : present) - rang(debut!);
+  // Une barre trop courte porte son nom à sa gauche.
+  const estCourte = (poste: Poste) => largeurDe(poste) < 0.8;
+
+  const barre = (poste: Poste) => {
+    const { nom, court, debut, fin } = poste;
+    const gauche = rang(debut!);
+    const courte = estCourte(poste);
+    const annee = debut!.slice(0, 4);
     const texte = (
       <>
-        {nom}
-        {suite ? <i>{suite}</i> : null}
+        {court ?? nom}
+        {!fin ? <i>, depuis {annee}</i> : courte ? <i>, {annee}</i> : null}
       </>
     );
     return (
       <span key={nom}>
-        <span className={styles.barre} style={{ left: position(gauche), width: position(largeur) }}>
+        <span
+          className={styles.barre}
+          style={{ left: position(gauche), width: position(largeurDe(poste)) }}
+        >
           {courte ? null : texte}
         </span>
         {courte ? (
@@ -57,11 +67,11 @@ export function Frise() {
               </span>
             ))}
           </div>
-          {FRISE.map(({ nom, ton, lignes }) => (
+          {FRISE.map(({ nom, ton, postes }) => (
             <div key={nom} className={styles.categorie}>
               <b>{nom}</b>
               <div className={styles[ton]}>
-                {lignes.map((ligne) => (
+                {enLignes(postes, (poste) => (estCourte(poste) ? PLACE_DU_NOM : 0)).map((ligne) => (
                   <div key={ligne[0].nom} className={styles.piste}>
                     {ligne.map(barre)}
                   </div>
