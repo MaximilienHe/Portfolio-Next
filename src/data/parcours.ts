@@ -25,6 +25,11 @@ export const INGENIERIE: Poste[] = [
     role: "Doctorant CIFRE, au LIMOS et chez Smartfluence",
     texte:
       "Je travaille sur l’IA explicable : recommander un créateur à une marque, et savoir dire pourquoi. Avec le LIMOS et le CleRMa.",
+    points: [
+      "Sujet : apprentissage de représentations communes sous contraintes métier pour l’appariement explicable entre campagnes et créateurs en marketing d’influence.",
+      "Avec le LIMOS et le CleRMa.",
+      "Enseignement : le shell en L1 et l’introduction à l’IA à l’ISIMA.",
+    ],
   },
   {
     nom: "Smartfluence",
