@@ -9,4 +9,9 @@ services:
       # variables serveur lues a runtime par Next (non prefixees NEXT_PUBLIC_)
       # - DATABASE_URL=...
       # - API_SECRET=...
+    volumes:
+      - articles:/donnees      # liste des articles et photos, gardées d'une version à l'autre
     restart: unless-stopped
+
+volumes:
+  articles:

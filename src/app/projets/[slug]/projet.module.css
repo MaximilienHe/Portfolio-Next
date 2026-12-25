@@ -1,0 +1,152 @@
+.fil {
+  padding-top: 28px;
+  font-size: 16px;
+}
+
+.intro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+  gap: 40px 64px;
+  align-items: end;
+  padding-top: 24px;
+  padding-bottom: 56px;
+}
+
+.chapo {
+  margin-top: 20px;
+  font-size: 23px;
+  line-height: 1.42;
+}
+
+.fiche {
+  margin: 0;
+}
+
+.fiche div {
+  display: grid;
+  grid-template-columns: minmax(0, 120px) minmax(0, 1fr);
+  padding: 12px 0;
+  border-top: 1px solid var(--caramel);
+}
+
+.fiche dt {
+  color: var(--mocha);
+}
+
+.fiche dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 480px;
+  padding: 40px 24px;
+  background: var(--mocha) url("/images/2026/marbre/couverture-3.webp") center / cover;
+}
+
+.scene > div {
+  display: flex;
+  justify-content: center;
+  width: min(760px, 100%);
+}
+
+.scene > div > svg {
+  max-width: 620px;
+}
+
+.scene img {
+  width: auto;
+  max-height: 480px;
+  border-radius: 6px;
+}
+
+.lecture {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 680px);
+  gap: 24px 64px;
+  padding-top: 80px;
+  padding-bottom: 40px;
+}
+
+.plan {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 2px;
+}
+
+.plan a {
+  padding: 10px 0;
+  line-height: 1.35;
+  color: var(--mocha);
+  text-decoration: none;
+}
+
+.plan a:hover {
+  color: var(--cacao);
+  text-decoration: underline;
+}
+
+.suite {
+  margin-top: 56px;
+  background: var(--sable);
+}
+
+.suite a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 40px;
+  padding-top: 44px;
+  padding-bottom: 44px;
+  text-decoration: none;
+}
+
+.suite a:hover h2 {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.suite h2 {
+  font-size: 38px;
+}
+
+@media (max-width: 760px) {
+  .chapo {
+    font-size: 20px;
+  }
+
+  .scene {
+    min-height: 260px;
+    padding: 24px;
+  }
+
+  .lecture {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 28px;
+  }
+
+  /* Le sommaire devient une ligne qu'on fait glisser du doigt. */
+  .plan {
+    position: static;
+    flex-direction: row;
+    gap: 20px;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .plan a {
+    flex: none;
+  }
+
+  .suite h2 {
+    font-size: 30px;
+  }
+}

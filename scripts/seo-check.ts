@@ -25,13 +25,11 @@ function runChecks(): CheckResult[] {
 
   const contactPage = readFile("src/app/contact/page.tsx");
   const nrPage = readFile("src/app/nr/page.tsx");
-  const cvPageTree = [
-    "src/app/cv/page.tsx",
-    "src/app/cv/_sections/xp.tsx",
-    "src/app/cv/_sections/formations.tsx",
-    "src/app/cv/_sections/skills.tsx",
-    "src/app/cv/_sections/download.tsx",
-    "src/app/cv/_sections/interest.tsx",
+  const cvPage = readFile("src/app/cv/page.tsx");
+  const parcoursPageTree = [
+    "src/app/parcours/page.tsx",
+    "src/app/parcours/_sections/postes.tsx",
+    "src/app/parcours/_sections/frise.tsx",
   ]
     .map(readFile)
     .join("\n");
@@ -49,9 +47,15 @@ function runChecks(): CheckResult[] {
   });
 
   checks.push({
-    name: "CV page tree has exactly one H1",
-    ok: countMatches(cvPageTree, /<h1[\s>]/g) === 1,
-    details: `count=${countMatches(cvPageTree, /<h1[\s>]/g)}`,
+    name: "Parcours page tree has exactly one H1",
+    ok: countMatches(parcoursPageTree, /<h1[\s>]/g) === 1,
+    details: `count=${countMatches(parcoursPageTree, /<h1[\s>]/g)}`,
+  });
+
+  checks.push({
+    name: "CV has exactly one H1",
+    ok: countMatches(cvPage, /<h1[\s>]/g) === 1,
+    details: `count=${countMatches(cvPage, /<h1[\s>]/g)}`,
   });
 
   const metadataFiles = [
@@ -60,6 +64,7 @@ function runChecks(): CheckResult[] {
     "src/app/contact/page.tsx",
     "src/app/cv/page.tsx",
     "src/app/nr/page.tsx",
+    "src/app/parcours/page.tsx",
     "src/app/projets/page.tsx",
   ];
 

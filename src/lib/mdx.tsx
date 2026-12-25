@@ -3,31 +3,46 @@ import type { ComponentType } from "react";
 import { compileMDX } from "next-mdx-remote/rsc";
 import remarkGfm from "remark-gfm";
 import rehypeSlug from "rehype-slug";
-import rehypeAutolinkHeadings from "rehype-autolink-headings";
 
-type RenderMdxOptions = {
-  autolinkHeadings?: boolean;
-  components?: Record<string, ComponentType<any>>;
+export type Titre = { id: string; texte: string };
+
+type Noeud = {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: { id?: unknown };
+  children?: Noeud[];
 };
 
+const lireTexte = (noeud: Noeud): string =>
+  noeud.value ?? (noeud.children ?? []).map(lireTexte).join("");
+
+/**
+ * Transforme un texte MDX en page, et relève ses grands titres pour le sommaire.
+ * Le premier « # Titre » est retiré : la page affiche déjà le sien.
+ */
 export async function renderMdx(
   source: string,
-  { autolinkHeadings = true, components }: RenderMdxOptions = {},
+  components?: Record<string, ComponentType<any>>,
 ) {
-  const rehypePlugins: any[] = [rehypeSlug];
-  if (autolinkHeadings) {
-    rehypePlugins.push([rehypeAutolinkHeadings, { behavior: "wrap" }]);
-  }
+  const plan: Titre[] = [];
+  const releverTitres = () => (arbre: Noeud) => {
+    for (const noeud of arbre.children ?? []) {
+      if (noeud.tagName === "h2" && noeud.properties?.id) {
+        plan.push({ id: String(noeud.properties.id), texte: lireTexte(noeud) });
+      }
+    }
+  };
 
   const { content } = await compileMDX({
-    source,
+    source: source.replace(/^\s*# .+\r?\n/, ""),
     components,
     options: {
       mdxOptions: {
         remarkPlugins: [remarkGfm],
-        rehypePlugins,
+        rehypePlugins: [rehypeSlug, releverTitres],
       },
     },
   });
-  return content;
+  return { content, plan };
 }

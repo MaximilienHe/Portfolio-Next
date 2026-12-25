@@ -1,57 +1,32 @@
-// src/app/api/latest-articles/route.ts
+// Ancienne adresse, gardée pour ce qui l'utilise encore. Elle lit la liste
+// enregistrée : plus aucune requête vers les médias ne part d'ici.
 import { NextResponse, type NextRequest } from "next/server";
-import { getAllLatestArticles } from "@/lib/fetchArticles";
+import { tousLesArticles } from "@/lib/articles";
 
-export const revalidate = 600; // ISR de 10 min
+export const dynamic = "force-dynamic";
 
-function clampInt(
-  raw: string | null,
-  min: number,
-  max: number,
-  fallback: number,
-): number {
-  if (!raw) return fallback;
-  const n = Number.parseInt(raw, 10);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
+function borner(valeur: string | null, min: number, max: number, defaut: number): number {
+  const n = Number.parseInt(valeur ?? "", 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : defaut;
 }
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
-  const page = clampInt(searchParams.get("page"), 1, 20, 1);
-  const perSource = clampInt(searchParams.get("perSource"), 1, 30, 10);
-  const maxTotal = perSource * 3 + 6; // garde-fou
-
-  try {
-    const articles = await getAllLatestArticles({
-      perDroidsoft: perSource,
-      perLcdg: perSource,
-      perFrandroid: perSource,
-      maxTotal,
-      page,
-    });
-
-    // hasMore : on regarde si les sources WordPress paginables (DroidSoft + LCDG)
-    // renvoient encore un lot complet. Frandroid étant un RSS non paginable,
-    // on l'ignore pour cette heuristique.
-    const paginableCount = articles.filter(
-      (a) => a.source === "DroidSoft" || a.source === "Le Café du Geek",
-    ).length;
-    const hasMore = paginableCount >= perSource;
-
-    return NextResponse.json(
-      { articles, page, perSource, hasMore },
-      {
-        status: 200,
-        headers: {
-          "Cache-Control": "public, s-maxage=600, stale-while-revalidate=60",
-        },
-      },
-    );
-  } catch (e) {
-    return NextResponse.json(
-      { error: e instanceof Error ? e.message : "Erreur inconnue" },
-      { status: 500 },
-    );
-  }
+  const page = borner(searchParams.get("page"), 1, 100, 1);
+  const perSource = borner(searchParams.get("perSource"), 1, 30, 10);
+  const taille = perSource * 3;
+  const tous = await tousLesArticles();
+  const articles = tous.slice((page - 1) * taille, page * taille).map((a) => ({
+    source: a.media,
+    id: `${a.media}-${a.url}`,
+    title: a.titre,
+    url: a.url,
+    date: `${a.date}T00:00:00.000Z`,
+    cover: a.image ?? null,
+    excerpt: null,
+  }));
+  return NextResponse.json(
+    { articles, page, perSource, hasMore: tous.length > page * taille },
+    { headers: { "Cache-Control": "public, s-maxage=600, stale-while-revalidate=60" } },
+  );
 }

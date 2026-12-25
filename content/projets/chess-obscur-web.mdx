@@ -4,7 +4,7 @@ seoTitle: "Chess Obscur Web : serveur de jeu temps réel Node.js et Socket.IO"
 seoDescription: "Serveur web pour une variante d'échecs custom : règles originales, QTE défensif, Socket.IO, exports PGN/NDJSON, tests et intégration d'un agent RL."
 description: "Serveur web temps réel pour une variante d'échecs avec QTE, parade et agent RL."
 date: "2026-02-11"
-updated: "2026-05-05"
+updated: "2026-12-25"
 priority: 1
 cover: "/images/Projects/generated/minimal-line/chess-obscur-web.webp"
 canonical: "https://maximilienherr.fr/projets/chess-obscur-web"
@@ -16,13 +16,23 @@ faq:
     answer: "C'est une variante d'échecs avec captures probabilistes, QTE défensif, parade et règle des trois échecs."
   - question: "Quel est le lien avec Chess Obscur RL ?"
     answer: "Le serveur web peut exporter des parties et interroger l'agent RL pour faire jouer un bot entraîné."
+nom: "Chess Obscur, le jeu"
+resume: "La variante jouable en ligne, avec ses parades"
+techno: "Node.js, Socket.IO"
+categorie: "jeu"
+cadre: "Projet personnel"
+periode: "Février 2026"
+code: "https://github.com/MaximilienHe/ChessObscur-Web"
+vignette: "/images/2026/vignettes/chess-obscur-web.webp"
+visuel: "echiquier"
+vedette: 2
 ---
 
 # Chess Obscur Web : serveur jouable pour une variante d'échecs
 
 Chess Obscur Web est le serveur de jeu de mon projet Chess Obscur. L'idée était de créer une variante d'échecs originale, puis de la rendre jouable dans un navigateur avec des parties en temps réel.
 
-L'historique GitHub du dépôt se concentre sur février 2026. Le projet va plus loin qu'un simple plateau : il contient un moteur de règles, un orchestrateur Socket.IO, de la persistance et des exports pour alimenter le projet [Chess Obscur RL](/projets/chess-obscur-rl).
+Le projet va plus loin qu'un simple plateau : il contient un moteur de règles, un orchestrateur Socket.IO, de la persistance et des exports pour alimenter le projet [Chess Obscur RL](/projets/chess-obscur-rl).
 
 ![Univers Chess Obscur](/images/Projects/chess-obscur/chess-obscur.webp)
 
@@ -63,7 +73,7 @@ Cette séparation m'a permis de tester une partie des règles sans lancer tout l
 
 Le serveur peut exporter les parties dans un format exploitable par le pipeline RL. Dans l'autre sens, il peut aussi interroger un serveur d'IA pour obtenir un coup et faire jouer un bot contre un humain.
 
-C'est ce lien entre application web et machine learning qui rend le projet intéressant : les deux dépôts ont été pensés pour fonctionner ensemble.
+Les deux dépôts ont été pensés pour fonctionner ensemble.
 
 ## Ce que le projet m'a appris
 
@@ -71,8 +81,8 @@ Ce projet m'a montré qu'un jeu temps réel devient surtout un problème de tran
 
 ## Auto-critique du résultat
 
-La persistance en JSON est suffisante pour expérimenter et exporter des parties, mais elle ne serait pas idéale pour une plateforme ouverte à beaucoup de joueurs. Le README principal mériterait aussi d'être plus démonstratif, avec captures ou GIF, car le dépôt contient une bonne architecture mais ne la rend pas immédiatement visible.
+La persistance en JSON est suffisante pour expérimenter et exporter des parties, mais elle ne serait pas idéale pour une plateforme ouverte à beaucoup de joueurs.
 
 ## Sources du projet
 
-Le code source est dans un dépôt privé. La page reste donc centrée sur l'architecture et les choix techniques.
+Le code est public : [ChessObscur-Web sur GitHub](https://github.com/MaximilienHe/ChessObscur-Web).

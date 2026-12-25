@@ -1,0 +1,277 @@
+/* --- Couverture --- */
+.couverture {
+  position: relative;
+  padding-top: 88px;
+  background: var(--mocha);
+}
+
+.marbre {
+  object-fit: cover;
+}
+
+.etiquette {
+  position: relative;
+  max-width: 720px;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 4vw, 56px) clamp(32px, 4vw, 60px);
+  background: var(--cacao);
+  color: var(--creme);
+}
+
+.etiquette h1 {
+  font-size: clamp(36px, 4.1vw, 56px);
+}
+
+.etiquette p {
+  max-width: 540px;
+  margin: 22px 0 32px;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+/* --- Les deux métiers --- */
+.portes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(520px, 100%), 1fr));
+}
+
+.porte {
+  display: grid;
+  grid-template-columns: minmax(0, 168px) minmax(0, 1fr);
+  gap: 28px 36px;
+  align-items: start;
+  padding: 72px clamp(20px, 5vw, 72px);
+}
+
+/* Les bords extérieurs s'alignent sur le reste de la page. */
+.chercheur {
+  padding-left: max(24px, calc(50vw - 596px));
+  background: var(--ivoire);
+}
+
+.journaliste {
+  padding-right: max(24px, calc(50vw - 596px));
+  background: var(--sable);
+}
+
+.arche {
+  height: 270px;
+}
+
+.chercheur .arche {
+  background-image: url("/images/2026/marbre/arche-chercheur.webp");
+}
+
+.journaliste .arche {
+  background-image: url("/images/2026/marbre/arche-journaliste.webp");
+}
+
+.porte h2 {
+  margin-top: 64px;
+  font-size: clamp(30px, 3vw, 40px);
+}
+
+.porte p {
+  margin-top: 14px;
+}
+
+.porte ul {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.porte li {
+  border-top: 2px solid var(--cacao);
+}
+
+.porte li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.porte li a:hover {
+  text-decoration: underline;
+}
+
+.porte li span {
+  font-weight: 400;
+  text-align: right;
+}
+
+/* --- Articles et projets --- */
+.section {
+  padding-top: 88px;
+  padding-bottom: 88px;
+}
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 32px;
+  margin-bottom: 36px;
+}
+
+.entete h2 {
+  font-size: clamp(32px, 3.6vw, 48px);
+}
+
+.articles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 40px 48px;
+}
+
+.articles a,
+.trois a {
+  text-decoration: none;
+}
+
+.articles a:hover h3,
+.trois a:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.grand img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.grand h3 {
+  margin-top: 20px;
+  font-size: clamp(27px, 2.8vw, 37px);
+}
+
+.grand p {
+  margin-top: 12px;
+  font-size: 18px;
+}
+
+.grand p:last-child {
+  font-size: 15px;
+}
+
+.petits {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.petits a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 148px;
+  gap: 20px;
+  align-items: center;
+}
+
+.petits img {
+  width: 148px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.petits h3 {
+  margin-top: 6px;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.projets {
+  background: var(--ivoire);
+}
+
+.trois {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 40px 28px;
+}
+
+.vue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 260px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--mocha) center / cover;
+}
+
+.vue svg {
+  max-height: 196px;
+}
+
+.trois h3 {
+  margin-top: 20px;
+  font-size: 27px;
+}
+
+.trois p {
+  margin-top: 10px;
+}
+
+@media (max-width: 1080px) {
+  .porte {
+    padding-left: clamp(20px, 3vw, 40px);
+    padding-right: clamp(20px, 3vw, 40px);
+  }
+}
+
+@media (max-width: 760px) {
+  .couverture {
+    padding-top: 150px;
+  }
+
+  /* Sur téléphone, l'étiquette prend toute la largeur. */
+  .etiquette {
+    margin: 0 -20px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .porte {
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 24px 20px;
+    padding-top: 52px;
+    padding-bottom: 52px;
+  }
+
+  .arche {
+    height: 168px;
+  }
+
+  .porte h2 {
+    margin-top: 0;
+    font-size: 29px;
+  }
+
+  .section {
+    padding-top: 60px;
+    padding-bottom: 60px;
+  }
+
+  .petits a {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+
+  .petits img {
+    width: 104px;
+    height: 78px;
+  }
+
+  .petits h3 {
+    font-size: 19px;
+  }
+}

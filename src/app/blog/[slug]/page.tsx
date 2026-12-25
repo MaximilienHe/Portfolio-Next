@@ -1,24 +1,21 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAllEntries, getEntry } from "@/lib/content";
 import { renderMdx } from "@/lib/mdx";
 import { mdxComponents } from "@/lib/mdxComponents";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
+import { FilAriane } from "@/components/FilAriane";
+import { Questions } from "@/components/Questions";
+import prose from "@/components/prose.module.css";
+import { jourEnLettres } from "@/lib/articles/texte";
 import { buildPageMetadata, DEFAULT_OG_IMAGE, getCanonicalUrl, SITE_NAME } from "@/lib/seo";
-import "../style.css";
+import styles from "../blog.module.css";
 
 function getMetaImage(url: string | undefined): string {
   if (!url) return DEFAULT_OG_IMAGE;
   if (/^https?:\/\//i.test(url)) return url;
   return getCanonicalUrl(url);
-}
-
-function getRenderImage(url: string | undefined): string {
-  if (!url) return "/banniere_dev_redac.png";
-  if (/^https?:\/\//i.test(url)) return url;
-  return url;
 }
 
 function toCanonicalPath(canonicalUrl: string): string {
@@ -66,24 +63,11 @@ export default async function BlogPost({ params }: { params: { slug: string } })
     notFound();
   }
 
-  const content = await renderMdx(post.body, { autolinkHeadings: false, components: mdxComponents });
+  const { content } = await renderMdx(post.body, mdxComponents);
   const canonical = post.canonical ?? getCanonicalUrl(`/blog/${post.slug}`);
   const metaImage = getMetaImage(post.cover);
-  const renderImage = getRenderImage(post.cover);
   const title = post.seoTitle ?? post.title;
   const description = post.seoDescription ?? post.description;
-
-  const displayDate = new Date(post.updated ?? post.date).toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
-
-  const breadcrumbItems = [
-    { name: "Accueil", url: getCanonicalUrl("/") },
-    { name: "Blog", url: getCanonicalUrl("/blog") },
-    { name: title, url: canonical },
-  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -97,65 +81,35 @@ export default async function BlogPost({ params }: { params: { slug: string } })
     mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
   };
 
-  const faqJsonLd = post.faq?.length
-    ? {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        mainEntity: post.faq.map((item) => ({
-          "@type": "Question",
-          name: item.question,
-          acceptedAnswer: { "@type": "Answer", text: item.answer },
-        })),
-      }
-    : null;
-
   return (
-    <main className="container">
-      <Breadcrumb items={breadcrumbItems} />
-      <article className="article-page">
-        <div className="article-hero">
-          <div className="article-hero-media">
-            <Image
-              src={renderImage}
-              alt={title}
-              fill
-              sizes="(max-width: 768px) 100vw, 1080px"
-              style={{ objectFit: "cover" }}
-              priority
-            />
-          </div>
-          <div className="article-hero-overlay" />
-          <div className="article-hero-meta">
-            <p className="article-hero-date">{displayDate}</p>
-            <h1 className="article-hero-title">{title}</h1>
-            {post.tags?.length ? (
-              <div className="article-hero-tags">
-                {post.tags.map((tag) => (
-                  <span key={tag} className="article-hero-tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
-
-        <section className="article-body mdx-wrapper">
-          <article className="mdx-content">{content}</article>
-        </section>
-      </article>
-
+    <>
+      <FilAriane
+        pages={[
+          { nom: "Blog", href: "/blog" },
+          { nom: title, href: `/blog/${post.slug}` },
+        ]}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      {faqJsonLd ? (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-        />
-      ) : null}
-      <ExploreAlso currentPath={`/blog/${params.slug}`} />
-    </main>
+      <div className={`w ${styles.billet}`}>
+        <Link href="/blog">Tous les billets</Link>
+        <h1 className="h1">{title}</h1>
+        <p className="muet">{jourEnLettres((post.updated ?? post.date).slice(0, 10), true)}</p>
+        {post.cover ? (
+          <Image
+            src={post.cover}
+            alt=""
+            width={1200}
+            height={675}
+            sizes="(max-width: 760px) 95vw, 680px"
+            priority
+          />
+        ) : null}
+        <article className={prose.prose}>{content}</article>
+        <Questions faq={post.faq} />
+      </div>
+    </>
   );
 }

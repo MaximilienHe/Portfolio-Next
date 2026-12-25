@@ -1,78 +1,55 @@
-// /src/common/footer.tsx
-import React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { APP_VERSION } from "@/generated/app-version";
+"use client";
 
-export default function Footer() {
-  const year = new Date().getFullYear();
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { GITHUB, LINKEDIN, MAIL, MENU_BAS, X } from "@/data/site";
+import { APP_VERSION } from "@/generated/app-version";
+import styles from "./footer.module.css";
+
+export default function Footer({ annee }: { annee: number }) {
+  const accueil = usePathname() === "/";
 
   return (
-    <footer className="footer">
-      <div className="footer-main">
-        <div className="footer-col-left">
-          <h4>Suivre l&apos;édition</h4>
-          <a href="mailto:maximilienherr@gmail.com">maximilienherr@gmail.com</a>
-          <a
-            href="https://www.linkedin.com/in/maximilien-herr/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            linkedin.com/in/maximilien-herr
-          </a>
-          <a
-            href="https://github.com/MaximilienHe"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            github.com/MaximilienHe
-          </a>
-        </div>
-
-        <div className="footer-col-center">
-          <Image
-            src="/images/brand/logo-mh-principal.png"
-            alt="Monogramme MH"
-            width={56}
-            height={72}
-          />
-          <p className="signature">&laquo; Concevoir, puis raconter. &raquo;</p>
-        </div>
-
-        <div className="footer-col-right">
-          <h4>Naviguer</h4>
-          <nav className="footer-nav" aria-label="Liens principaux">
-            <Link href="/">Accueil</Link>
-            <Link href="/projets">Projets</Link>
-            <Link href="/articles">Articles</Link>
-            <Link href="/blog">Blog</Link>
-            <Link href="/nr">Numérique Responsable</Link>
-            <Link href="/contact">Contact</Link>
-            <Link href="/cv">CV</Link>
-          </nav>
-        </div>
+    <footer className={styles.pied}>
+      <div className={styles.bande} />
+      <div className={`w ${styles.corps}`}>
+        {accueil ? (
+          <div>
+            <h2 className={styles.titre}>On en parle&nbsp;?</h2>
+            <p className={styles.texte}>
+              J’aime échanger, rencontrer du monde et découvrir d’autres points de vue. Le plus
+              simple, c’est LinkedIn.
+            </p>
+            <a className="bt" href={LINKEDIN}>
+              M’écrire sur LinkedIn
+            </a>
+          </div>
+        ) : (
+          <div>
+            <h2 className={styles.titre}>Une question technique, un produit à tester&nbsp;?</h2>
+            <p className={styles.mail}>
+              <a href={`mailto:${MAIL}`}>{MAIL}</a>
+            </p>
+          </div>
+        )}
+        <nav className={styles.liens} aria-label="Pied de page">
+          {accueil ? <a href={`mailto:${MAIL}`}>{MAIL}</a> : <a href={LINKEDIN}>LinkedIn</a>}
+          <a href={GITHUB}>GitHub</a>
+          <a href={X}>X</a>
+          <Link href="/cv">Mon CV</Link>
+        </nav>
       </div>
-
-      <div className="footer-credit">
-        <span>
-          &copy; Maximilien Herr · {year} · {APP_VERSION}
-        </span>
-        <div className="footer-socials">
-          <a
-            href="https://www.linkedin.com/in/maximilien-herr/"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LinkedIn
-          </a>
-          <a
-            href="https://github.com/MaximilienHe"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GitHub
-          </a>
-        </div>
+      <div className={`w ${styles.bas}`}>
+        <nav aria-label="Autres pages">
+          {MENU_BAS.map(({ href, nom }) => (
+            <Link key={href} href={href}>
+              {nom}
+            </Link>
+          ))}
+        </nav>
+        <p>
+          © {annee} Maximilien Herr, {APP_VERSION}
+        </p>
       </div>
     </footer>
   );

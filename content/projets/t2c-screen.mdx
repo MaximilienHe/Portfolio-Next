@@ -4,7 +4,7 @@ seoTitle: "T2C-Screen : API GTFS, ESP32 et widget Android"
 seoDescription: "Projet complet autour des transports T2C : API Node/Express GTFS + GTFS-RT, matrice LED ESP32, frontend panneau, scripts Python et widget Android Kotlin."
 description: "Affichage temps réel des prochains départs T2C avec API Node.js, ESP32 et widget Android."
 date: "2026-01-12"
-updated: "2026-05-05"
+updated: "2026-12-24"
 priority: 1
 cover: "/images/Projects/generated/minimal-line/t2c-screen.webp"
 canonical: "https://maximilienherr.fr/projets/t2c-screen"
@@ -16,46 +16,43 @@ faq:
     answer: "Le projet combine GTFS statique et GTFS-RT Trip Updates du réseau T2C de Clermont-Ferrand."
   - question: "Quels clients consomment l'API ?"
     answer: "Un frontend mode panneau, un firmware ESP32 pour matrice LED et un widget Android Kotlin consomment l'API."
+nom: "T2C-Screen"
+resume: "Les prochains trams sur un panneau LED"
+techno: "ESP32, Node.js, Kotlin"
+role: "Tout, du serveur au panneau"
+chapo: "Savoir quand passe le prochain tram de Clermont-Ferrand sans sortir son téléphone."
+categorie: "objet"
+cadre: "Projet personnel"
+periode: "Novembre 2025 à janvier 2026"
+code: "https://github.com/MaximilienHe/t2c-backend"
+vignette: "/images/2026/vignettes/t2c-screen.webp"
+visuel: "led"
+vedette: 1
 ---
 
-# T2C-Screen : afficher les prochains départs T2C partout
+## Le besoin
 
-T2C-Screen est un projet personnel autour des transports de Clermont-Ferrand. L'objectif était de récupérer les données du réseau T2C, calculer les prochains départs en temps réel, puis les afficher sur plusieurs supports : navigateur, matrice LED pilotée par ESP32 et widget Android.
+Le réseau T2C publie ses horaires et ses retards en données ouvertes. Je voulais les voir d’un coup d’œil, chez moi, sur un vrai petit panneau d’arrêt.
 
-L'historique GitHub visible s'étend de novembre 2025 à janvier 2026 pour le backend et le widget. Le projet est l'un des plus complets de mon portfolio parce qu'il relie données publiques, backend, IoT, application mobile et déploiement Docker.
+## Une API, trois écrans
 
-![T2C-Screen cover](/images/Projects/t2c-screen/hero.webp)
+Le serveur télécharge les horaires, les croise avec le temps réel, puis répond à trois clients très différents.
 
-<div id="t2c-overview"></div>
+<Schema centre="Serveur Node.js" detail="Horaires GTFS et retards GTFS-RT, protégés par clés">
+  <Branche nom="Panneau LED" detail="ESP32 et matrice HUB75, deux directions affichées" />
+  <Branche nom="Widget Android" detail="Ligne et arrêt au choix, mis à jour au déverrouillage" />
+  <Branche nom="Page web" detail="Mode plein écran pour un écran permanent" />
+</Schema>
 
-## Caractéristiques techniques du projet
+## Le plus difficile
 
-- **Backend** : Node.js, Express.
-- **Données transport** : GTFS statique, GTFS-RT Trip Updates, parsing ZIP/CSV et Protobuf.
-- **Sécurité API** : clés API, scopes, hash SHA-256, comparaison timing-safe.
-- **Déploiement** : Docker, Docker Compose, configuration pour NAS ou serveur personnel.
-- **Frontend** : SPA statique servie par Express, avec mode panneau plein écran.
-- **IoT** : ESP32, PlatformIO, matrice LED HUB75.
-- **Mobile** : widget Android Kotlin configurable.
-- **Outils** : scripts Python pour convertir et envoyer des bitmaps vers l'écran.
+Recharger les horaires sans jamais couper l’affichage. Les nouvelles données se préparent à part et ne remplacent les anciennes qu’une fois complètes. Si la mise à jour échoue, le panneau continue avec la version précédente.
 
-<div id="t2c-architecture"></div>
+## Dans le détail
 
-## Architecture globale
+### Le serveur
 
-Le projet est découpé en plusieurs clients autour d'une même API.
-
-1. **Serveur Node/Express** : télécharge le GTFS statique, construit les index, interroge le GTFS-RT et expose les endpoints.
-2. **Frontend panneau** : affiche les prochains départs dans une vue web simple, utile pour debug ou écran permanent.
-3. **ESP32 + matrice HUB75** : consomme l'API et affiche deux directions sur une matrice LED.
-4. **Widget Android** : affiche les prochains départs directement sur l'écran d'accueil.
-5. **Scripts Python** : envoient des images ou bitmaps vers l'écran ESP32.
-
-<div id="t2c-backend"></div>
-
-## Backend Node/Express
-
-Le backend parse les données GTFS statiques, puis les combine avec le flux GTFS-RT. Il expose ensuite des endpoints comme :
+Il lit les horaires GTFS (des fichiers CSV dans une archive ZIP), construit ses index en mémoire, puis les combine avec le flux temps réel GTFS-RT, au format Protobuf. Ce flux est gardé quelques secondes en cache, pour ne pas refaire un appel externe à chaque requête. Il expose cinq adresses :
 
 - `GET /api/routes`
 - `GET /api/stops?route=A`
@@ -63,58 +60,31 @@ Le backend parse les données GTFS statiques, puis les combine avec le flux GTFS
 - `GET /api/_health/live`
 - `GET /api/_health/ready`
 
-Le service GTFS statique construit des index en mémoire. Le rechargement est fait par swap atomique : si une mise à jour échoue, l'ancien snapshot reste disponible.
+Il tourne avec Docker Compose, sur un NAS ou un serveur personnel.
 
-Le service GTFS-RT met en cache le flux quelques secondes pour éviter de refaire un appel externe à chaque requête.
+### La sécurité de l’API
 
-## Sécurité de l'API
+Chaque client a sa propre clé, avec ses droits : page web, ESP32, widget Android ou usage personnel. La clé passe par `Authorization: Bearer <token>` ou `X-API-Key`. Le serveur n’en garde que l’empreinte SHA-256, et la compare en temps constant.
 
-Les endpoints de données sont protégés par des clés API à scopes.
+### Le panneau LED
 
-Le client peut envoyer une clé via `Authorization: Bearer <token>` ou `X-API-Key`. Le serveur compare le hash SHA-256 de la clé avec les valeurs stockées dans un fichier de configuration.
+L’ESP32 interroge régulièrement l’API et affiche les prochains départs sur une matrice HUB75. Il a aussi quelques adresses à lui, sur le réseau local, pour :
 
-Cela permet de créer des clés différentes selon l'usage : frontend de debug, ESP32, widget Android ou client personnel.
-
-<div id="t2c-firmware"></div>
-
-## ESP32 et matrice LED
-
-La partie ESP32 vise un affichage physique, proche d'un petit panneau d'arrêt. Le firmware interroge régulièrement l'API et affiche les prochains départs sur une matrice HUB75.
-
-L'ESP32 expose aussi quelques endpoints locaux pour :
-
-- changer la configuration route/arrêt ;
-- envoyer un message texte ;
-- envoyer un bitmap ;
-- vider l'affichage ;
+- changer de ligne ou d’arrêt ;
+- envoyer un message ou une image ;
+- vider l’affichage ;
 - régler la luminosité.
 
-Les scripts Python convertissent des images en RGB565 pour les pousser vers l'écran.
+Des scripts Python convertissent les images en RGB565 avant de les envoyer à l’écran.
 
-## Widget Android
+### Le widget Android
 
-Le dépôt `t2c-widget` complète le backend. Il contient un widget Android Kotlin configurable, avec choix de ligne et arrêt, préférences locales et mise à jour au déverrouillage.
+Écrit en Kotlin, il laisse choisir la ligne et l’arrêt, garde ces préférences sur le téléphone et se met à jour au déverrouillage.
 
-Ce composant est intéressant parce qu'il montre que l'API n'a pas été pensée pour un seul écran. Le même backend peut servir un navigateur, un objet connecté et un widget mobile.
+## Ce que je referais autrement
 
-## Ce que le projet m'a appris
+J’écrirais plus tôt les tests du calcul des départs, et je gérerais mieux les noms d’arrêts trop longs pour le panneau. La configuration de l’ESP32 pourrait aussi mieux résister à un redémarrage.
 
-T2C-Screen m'a fait travailler sur un vrai flux de données publiques, avec les problèmes classiques qui vont avec : format GTFS, temps réel partiel, cache, erreurs réseau, normalisation des arrêts et robustesse du parsing.
+## Le code
 
-J'ai aussi appris à concevoir une API simple mais suffisamment propre pour être consommée par plusieurs clients très différents.
-
-## Auto-critique du résultat
-
-Le projet gagnerait à avoir davantage de tests automatisés, surtout sur le calcul des départs et les fallbacks GTFS/GTFS-RT. Côté ESP32, la configuration pourrait être plus persistante et l'affichage pourrait mieux gérer les noms longs.
-
-Le widget Android mérite aussi un README et une capture d'écran pour être immédiatement compréhensible.
-
-## Sources du projet
-
-<div className="sources">
-  <a href="https://github.com/MaximilienHe/t2c-backend" target="_blank" rel="noopener">
-    <p>Sources du backend T2C-Screen</p>
-    <img src="/images/logos/Dev Web/logo-sources-projet.png" alt="Sources du projet" className="logo" />
-  </a>
-  <p>Le widget Android est dans un dépôt privé, mais il est intégré au périmètre technique présenté sur cette page.</p>
-</div>
+Le serveur est public : [t2c-backend sur GitHub](https://github.com/MaximilienHe/t2c-backend). Le widget Android est dans un dépôt privé.

@@ -1,0 +1,48 @@
+.ligne {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 18px 0;
+  border-top: 1px solid var(--caramel);
+  text-decoration: none;
+}
+
+.ligne > div {
+  flex: 1 1 auto;
+}
+
+.ligne h3 {
+  margin-top: 6px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.ligne:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.ligne img {
+  flex: none;
+  width: 168px;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+@media (max-width: 760px) {
+  .ligne {
+    gap: 16px;
+  }
+
+  .ligne h3 {
+    font-size: 20px;
+  }
+
+  .ligne img {
+    width: 104px;
+    height: 78px;
+  }
+}

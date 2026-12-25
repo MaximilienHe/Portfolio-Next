@@ -2,6 +2,10 @@
 const nextConfig = {
 //   output: 'export',
   poweredByHeader: false,
+  experimental: {
+    // Démarre la mise à jour des articles avec le serveur (src/instrumentation.ts).
+    instrumentationHook: true,
+  },
   async redirects() {
     return [
       {
@@ -19,6 +23,8 @@ const nextConfig = {
         destination: "https://maximilienherr.fr/:path*",
         permanent: true,
       },
+      // L'ancien CV en PDF, encore lié depuis d'autres sites.
+      { source: "/cv-generated.pdf", destination: "/cv", permanent: true },
     ];
   },
   images: {
@@ -72,7 +78,7 @@ const nextConfig = {
           },
         ],
       },
-      ...["/favicon.ico", "/photo.jpg", "/banniere_dev_redac.png", "/cv-generated.pdf"].map(
+      ...["/favicon.ico", "/photo.jpg", "/banniere_dev_redac.png"].map(
         (source) => ({
           source,
           headers: [

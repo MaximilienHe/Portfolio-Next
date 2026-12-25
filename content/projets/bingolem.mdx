@@ -4,7 +4,7 @@ seoTitle: "Bingolem : bingo temps réel avec Socket.IO et TypeScript"
 seoDescription: "Application fullstack TypeScript de bingo collaboratif : grilles uniques, vote collectif, scoring en direct, Socket.IO, Prisma et Docker."
 description: "Bingo collaboratif en temps réel avec grilles uniques, votes collectifs et scoring."
 date: "2026-01-28"
-updated: "2026-05-05"
+updated: "2026-12-25"
 priority: 1
 cover: "/images/Projects/generated/minimal-line/bingolem.webp"
 canonical: "https://maximilienherr.fr/projets/bingolem"
@@ -16,13 +16,19 @@ faq:
     answer: "Construire un jeu de bingo collaboratif jouable en temps réel, avec des grilles uniques par joueur et une validation collective des mots."
   - question: "Pourquoi ce projet est intéressant techniquement ?"
     answer: "Il combine logique de jeu, événements temps réel Socket.IO, persistance PostgreSQL/Prisma et séparation nette entre backend, frontend et règles métier."
+nom: "Bingolem"
+resume: "Un bingo à plusieurs, avec vote et score en direct"
+techno: "TypeScript, Prisma"
+categorie: "web"
+cadre: "Projet personnel"
+periode: "Janvier 2026"
+vignette: "/images/2026/vignettes/bingolem.webp"
+visuel: "/images/2026/scenes/bingolem.webp"
 ---
 
 # Bingolem : bingo temps réel et collaboratif
 
 Bingolem part d'une idée assez simple : transformer un discours, une présentation ou une réunion en partie de bingo collective. Chaque joueur rejoint une partie, reçoit sa propre grille de mots et coche ce qu'il entend. La différence avec un bingo classique vient du vote collectif : un mot coché peut être soumis aux autres joueurs avant d'être réellement validé.
-
-Le dépôt visible dans l'historique GitHub est concentré sur janvier 2026. Il ressemble à un projet personnel construit rapidement, mais avec une structure de code pensée pour aller plus loin qu'un simple prototype.
 
 ![Logo Bingolem](/images/Projects/bingolem/logolem.webp)
 
@@ -60,7 +66,7 @@ J'ai gardé un état live en mémoire côté serveur. C'est volontaire pour rest
 
 ### Architecture
 
-Le backend sépare les routes HTTP, les sockets et la logique métier. C'est ce qui rend le code intéressant pour le portfolio : les règles du jeu ne sont pas mélangées directement avec les callbacks Socket.IO.
+Le backend sépare les routes HTTP, les sockets et la logique métier. Les règles du jeu ne sont donc pas mélangées avec les callbacks Socket.IO.
 
 Le frontend suit la même logique avec des pages dédiées pour rejoindre une partie, jouer, administrer et gérer le retour OAuth.
 
@@ -76,4 +82,4 @@ Il manque aussi des tests automatisés sur la logique de scoring. C'est typiquem
 
 ## Sources du projet
 
-Le code source est dans un dépôt privé. Je peux en présenter la structure, les choix techniques et les extraits pertinents, mais je ne l'affiche pas publiquement sur le portfolio.
+Le code est dans un dépôt privé.

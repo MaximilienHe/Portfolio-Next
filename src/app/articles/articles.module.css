@@ -1,0 +1,183 @@
+.tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding-top: 72px;
+  padding-bottom: 44px;
+}
+
+.tete p {
+  max-width: 540px;
+  margin-top: 18px;
+  font-size: 20px;
+}
+
+.recherche {
+  flex: 0 1 380px;
+}
+
+.recherche label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.recherche input {
+  width: 100%;
+  height: 52px;
+  padding: 0 16px;
+  border: 2px solid var(--cacao);
+  border-radius: 6px;
+  background: var(--ivoire);
+  color: var(--cacao);
+  font-size: 17px;
+}
+
+.recherche input::placeholder {
+  color: var(--mocha);
+  opacity: 1;
+}
+
+.choix {
+  background: var(--cacao);
+  color: var(--creme);
+}
+
+.choix > div {
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+
+.choix > div > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 36px 28px;
+}
+
+.choix h2 {
+  margin-bottom: 28px;
+  font-size: 34px;
+}
+
+.choix a {
+  text-decoration: none;
+}
+
+.choix a:focus-visible {
+  outline-color: var(--creme);
+  box-shadow: none;
+}
+
+.choix img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.choix h3 {
+  margin-top: 18px;
+  font-size: 25px;
+}
+
+.choix a:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.choix p {
+  margin-top: 8px;
+  color: var(--sable);
+}
+
+.barre {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 56px;
+}
+
+.mois {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+  gap: 8px 40px;
+  padding-top: 44px;
+}
+
+.mois h2 {
+  padding-top: 18px;
+  font-size: 32px;
+}
+
+.replies {
+  border-top: 1px solid var(--caramel);
+}
+
+.replies summary {
+  padding: 18px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trouves {
+  padding-top: 44px;
+}
+
+.trouves h2 {
+  margin-bottom: 20px;
+  font-size: 32px;
+}
+
+.trouves > p {
+  margin-bottom: 20px;
+  font-size: 19px;
+}
+
+.trouves > :last-child {
+  margin-bottom: 88px;
+}
+
+.reessayer {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.plus {
+  margin-top: 32px;
+  margin-bottom: 88px;
+}
+
+.panne {
+  padding-top: 32px;
+}
+
+@media (max-width: 760px) {
+  .tete {
+    padding-top: 40px;
+  }
+
+  .recherche {
+    flex-basis: 100%;
+  }
+
+  .barre {
+    padding-top: 36px;
+  }
+
+  .mois {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

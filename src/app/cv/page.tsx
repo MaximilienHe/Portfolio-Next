@@ -1,64 +1,146 @@
-﻿import "./style.css";
 import type { Metadata } from "next";
-import Quote from "./_sections/quote";
-import Xp from "./_sections/xp";
-import Skills from "./_sections/skills";
-import Interest from "./_sections/interest";
-import Formations from "./_sections/formations";
-import Download from "./_sections/download";
-import { Breadcrumb } from "@/components/Breadcrumb";
-import { ExploreAlso } from "@/components/ExploreAlso";
-import { buildPageMetadata, getCanonicalUrl } from "@/lib/seo";
+import Image from "next/image";
+import Link from "next/link";
+import { FilAriane } from "@/components/FilAriane";
+import { A_COTE, COMPETENCES, ETUDES, INGENIERIE, JOURNALISME, PRESENTATION } from "@/data/parcours";
+import { GITHUB, LINKEDIN, MAIL, METIER } from "@/data/site";
+import { derniersArticles } from "@/lib/articles";
+import { jourEnLettres } from "@/lib/articles/texte";
+import { getProjets } from "@/lib/content";
+import { buildPageMetadata, CANONICAL_HOST } from "@/lib/seo";
+import { insecables } from "@/lib/typo";
+import { Bloc } from "./_sections/bloc";
+import { Imprimer } from "./_sections/imprimer";
+import styles from "./cv.module.css";
 
 const pagePath = "/cv";
-const pageUrl = getCanonicalUrl(pagePath);
-const pageTitle = "CV";
+
+/** Écrit à chaque visite : le CV montre toujours les derniers projets et articles. */
+export const dynamic = "force-dynamic";
+
+const PROJETS = 5;
+const ARTICLES = 4;
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: pageTitle,
-  description: "CV de Maximilien Herr : expériences, formations, compétences et domaines d'intérêt.",
-  ogTitle: "Maximilien Herr - CV",
+  title: "CV de doctorant en IA et journaliste",
+  description:
+    "Le CV de Maximilien Herr, doctorant en intelligence artificielle et journaliste tech : expériences, enseignement, études, compétences et projets.",
+  ogTitle: "CV de Maximilien Herr",
   type: "profile",
-  keywords: ["cv", "ingénieur logiciel", "journaliste tech", "compétences"],
 });
 
-export default function Cv() {
-  const breadcrumbItems = [
-    { name: "Accueil", url: getCanonicalUrl("/") },
-    { name: "CV", url: pageUrl },
-  ];
+const sansProtocole = (url: string) => url.replace(/^https:\/\/(www\.)?/, "");
+
+export default async function Cv() {
+  const articles = await derniersArticles(ARTICLES);
+  const projets = getProjets().slice(0, PROJETS);
+  const aujourdhui = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
 
   return (
     <>
-      <Breadcrumb items={breadcrumbItems} />
-      <h1 className="cv-page-title">CV de Maximilien Herr</h1>
-      <div className="cv-quick-nav-wrap">
-        <nav className="cv-quick-nav" aria-label="Navigation rapide CV">
-          <a href="#cv-xp">Expériences</a>
-          <a href="#cv-formations">Formation</a>
-          <a href="#cv-skills">Compétences</a>
-          <a href="#cv-interest">Centres d&apos;intérêt</a>
-          <a href="#cv-download">Téléchargement</a>
-        </nav>
+      <FilAriane
+        pages={[
+          { nom: "Parcours", href: "/parcours" },
+          { nom: "CV", href: pagePath },
+        ]}
+      />
+      <div className={`w ${styles.page}`}>
+        <div className={styles.outils}>
+          <Link className="lien" href="/parcours">
+            Voir mon parcours en détail
+          </Link>
+          <Imprimer nomDuFichier="CV Maximilien Herr" />
+        </div>
+
+        <article className={styles.feuille}>
+          <div className={styles.tete}>
+            <div>
+              <h1>Maximilien Herr</h1>
+              <p className={styles.metier}>{METIER[0].toUpperCase() + METIER.slice(1)}</p>
+              <p className={styles.presentation}>{insecables(PRESENTATION)}</p>
+              <ul className={styles.contacts}>
+                <li>
+                  <a href={`mailto:${MAIL}`}>{MAIL}</a>
+                </li>
+                {[LINKEDIN, GITHUB].map((url) => (
+                  <li key={url}>
+                    <a href={url}>{sansProtocole(url)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Image
+              className={`arche ${styles.arche}`}
+              src="/images/2026/marbre/couverture-2.webp"
+              alt=""
+              width={300}
+              height={400}
+            />
+          </div>
+
+          <div className={styles.corps}>
+            <div>
+              <Bloc titre="Recherche et ingénierie" postes={INGENIERIE} />
+              <Bloc titre="Journalisme" postes={JOURNALISME} />
+            </div>
+            <div>
+              <Bloc titre="Études" postes={ETUDES} />
+              <section>
+                <h2>Compétences</h2>
+                <dl className={styles.competences}>
+                  {COMPETENCES.map(([domaine, outils]) => (
+                    <div key={domaine}>
+                      <dt>{domaine}</dt>
+                      <dd>{outils}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+              <section>
+                <h2>À côté</h2>
+                <p>{A_COTE}</p>
+              </section>
+            </div>
+          </div>
+
+          <div className={styles.recents}>
+            <section>
+              <h2>Projets récents</h2>
+              <ul>
+                {projets.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/projets/${p.slug}`}>{insecables(p.nom ?? p.title)}</Link>
+                    <p>{insecables(p.resume ?? p.description)}</p>
+                    <p className="src">{[p.techno, p.date.slice(0, 4)].filter(Boolean).join(", ")}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section>
+              <h2>Derniers articles</h2>
+              <ul>
+                {articles.map((a) => (
+                  <li key={a.url}>
+                    <a href={a.url}>{insecables(a.titre)}</a>
+                    <p className="src">
+                      {a.media}, {jourEnLettres(a.date, true)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <p className={styles.version}>
+            Version du {jourEnLettres(aujourdhui, true)}. La dernière est toujours sur{" "}
+            <a href={`https://${CANONICAL_HOST}${pagePath}`}>
+              {CANONICAL_HOST}
+              {pagePath}
+            </a>
+          </p>
+        </article>
       </div>
-      <Quote />
-      <div id="cv-xp">
-        <Xp />
-      </div>
-      <div id="cv-formations">
-        <Formations />
-      </div>
-      <div id="cv-skills">
-        <Skills />
-      </div>
-      <div id="cv-interest">
-        <Interest />
-      </div>
-      <div id="cv-download">
-        <Download />
-      </div>
-      <ExploreAlso currentPath="/cv" />
     </>
   );
 }

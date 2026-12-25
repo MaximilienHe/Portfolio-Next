@@ -1,0 +1,16 @@
+.message {
+  width: 84%;
+  max-width: 440px;
+  background: var(--ivoire);
+  color: var(--cacao);
+  border-radius: 8px;
+  padding: 18px 20px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.reponse {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--sable);
+}

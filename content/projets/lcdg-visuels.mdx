@@ -4,7 +4,7 @@ seoTitle: "LCDG Visuels : génération d'images avec Canvas API et JavaScript"
 seoDescription: "Outil interne LCDG pour générer des visuels de notes produits : Canvas API, JavaScript vanilla, export ZIP, Docker et Nginx."
 description: "Générateur client-side de visuels de notes produit pour LCDG."
 date: "2026-02-15"
-updated: "2026-05-05"
+updated: "2026-12-25"
 priority: 2
 cover: "/images/Projects/generated/minimal-line/lcdg-visuels.webp"
 canonical: "https://maximilienherr.fr/projets/lcdg-visuels"
@@ -16,13 +16,21 @@ faq:
     answer: "La génération pouvait se faire entièrement dans le navigateur avec Canvas API, ce qui simplifie le déploiement et évite de stocker les visuels côté serveur."
   - question: "Quel est le résultat généré ?"
     answer: "Un pack de visuels en plusieurs formats, exportable en ZIP, pour communiquer une note de test produit."
+nom: "LCDG Visuels"
+resume: "Les images de notes produits, générées en un clic"
+techno: "Canvas, JavaScript"
+categorie: "web"
+cadre: "Outil interne du Café du Geek"
+periode: "Février 2026"
+vignette: "/images/2026/vignettes/lcdg-visuels.webp"
+visuel: "/images/2026/scenes/lcdg-visuels.webp"
 ---
 
 # LCDG Visuels : générer des visuels de notes produit
 
 LCDG Visuels est un outil interne pour l'association LCDG. Son rôle est de générer rapidement des visuels autour d'une note de test produit, afin de les envoyer aux marques ou de les utiliser dans la communication.
 
-Le dépôt GitHub visible contient un commit principal en février 2026. Le projet est volontairement simple côté stack, mais il répond à un besoin très concret.
+La stack est volontairement simple, pour répondre à un besoin très concret.
 
 ![Logo LCDG Visuels](/images/Projects/lcdg-visuels/logo_banner.webp)
 
@@ -54,7 +62,7 @@ Ce projet m'a rappelé qu'un bon outil n'a pas forcément besoin d'une stack lou
 
 ## Auto-critique du résultat
 
-Le code est probablement plus monolithique qu'une application plus ambitieuse. Si l'outil devait évoluer fortement, il faudrait mieux isoler les modèles de visuels, les règles de composition et la configuration des formats.
+Le code est assez monolithique. Si l'outil devait évoluer fortement, il faudrait mieux isoler les modèles de visuels, les règles de composition et la configuration des formats.
 
 ## Sources du projet
 
