@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "test": "npm run test:articles && npm run test:dates",
+    "test:dates": "tsx --test src/lib/dates.test.ts",
     "test:articles": "tsx --test src/lib/fetchArticles.test.ts src/lib/articles/articles.test.ts",
     "generate-version": "node scripts/generate-version.mjs",
-    "generate-cv": "tsx scripts/generate-cv.ts",
     "predev": "node scripts/generate-version.mjs",
-    "prebuild": "tsx scripts/generate-cv.ts && node scripts/generate-version.mjs",
+    "prebuild": "node scripts/generate-version.mjs",
     "hooks:enable": "git config core.hooksPath .githooks",
     "dev": "next dev",
     "build": "next build",
@@ -18,7 +19,6 @@
   "dependencies": {
     "@mdx-js/mdx": "^3.1.1",
     "@mdx-js/react": "^3.1.1",
-    "@react-pdf/renderer": "^4.3.2",
     "cheerio": "^1.1.2",
     "gray-matter": "^4.0.3",
     "next": "14.2.35",

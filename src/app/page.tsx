@@ -3,7 +3,7 @@ import Link from "next/link";
 import { VisuelProjet } from "@/components/visuels/VisuelProjet";
 import { GRAND_ARTICLE, PROJETS_ACCUEIL } from "@/data/alaune";
 import { LINKEDIN } from "@/data/site";
-import { tousLesArticles } from "@/lib/articles";
+import { derniersArticles } from "@/lib/articles";
 import { cleUrl } from "@/lib/articles/texte";
 import { MEDIAS, TYPES } from "@/lib/articles/types";
 import { getProjets } from "@/lib/content";
@@ -23,12 +23,10 @@ const profilePageSchema = {
 };
 
 export default async function Accueil() {
-  // Les quatre derniers articles illustrés, sans les bons plans, qui vieillissent vite.
-  const derniers = (await tousLesArticles())
-    .filter(
-      (a) => a.image && a.type !== "bon-plan" && a.type !== "guide" && cleUrl(a.url) !== cleUrl(GRAND_ARTICLE.url),
-    )
-    .slice(0, 4);
+  const derniers = await derniersArticles(
+    4,
+    (a) => Boolean(a.image) && cleUrl(a.url) !== cleUrl(GRAND_ARTICLE.url),
+  );
 
   return (
     <>
@@ -78,7 +76,7 @@ export default async function Accueil() {
               </Link>
             </li>
             <li>
-              <Link href="/cv">
+              <Link href="/parcours">
                 Mon parcours <span>thèse, études, CV</span>
               </Link>
             </li>

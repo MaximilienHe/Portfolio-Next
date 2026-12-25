@@ -1,59 +1,145 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { FilAriane } from "@/components/FilAriane";
-import { COMPETENCES, ETUDES, INGENIERIE, JOURNALISME } from "@/data/parcours";
-import { CV_PDF } from "@/data/site";
-import { buildPageMetadata } from "@/lib/seo";
-import { Frise } from "./_sections/frise";
-import { Postes } from "./_sections/postes";
-import styles from "./parcours.module.css";
+import { A_COTE, COMPETENCES, ETUDES, INGENIERIE, JOURNALISME, PRESENTATION } from "@/data/parcours";
+import { GITHUB, LINKEDIN, MAIL, METIER } from "@/data/site";
+import { derniersArticles } from "@/lib/articles";
+import { jourEnLettres } from "@/lib/articles/texte";
+import { getProjets } from "@/lib/content";
+import { buildPageMetadata, CANONICAL_HOST } from "@/lib/seo";
+import { insecables } from "@/lib/typo";
+import { Bloc } from "./_sections/bloc";
+import { Imprimer } from "./_sections/imprimer";
+import styles from "./cv.module.css";
 
 const pagePath = "/cv";
 
-export const revalidate = 86400;
+/** Écrit à chaque visite : le CV montre toujours les derniers projets et articles. */
+export const dynamic = "force-dynamic";
+
+const PROJETS = 5;
+const ARTICLES = 4;
 
 export const metadata: Metadata = buildPageMetadata({
   path: pagePath,
-  title: "Parcours et CV",
+  title: "CV",
   description:
-    "Le parcours de Maximilien Herr : thèse en intelligence artificielle, ingénieur chez Smartfluence, diplôme de l’ISIMA et journaliste tech depuis 2020. CV à télécharger en PDF.",
-  ogTitle: "Parcours et CV de Maximilien Herr",
+    "Le CV de Maximilien Herr, doctorant en intelligence artificielle, ingénieur chez Smartfluence et journaliste tech : expériences, études, compétences, projets et articles récents.",
+  ogTitle: "CV de Maximilien Herr",
   type: "profile",
 });
 
-export default function Parcours() {
+const sansProtocole = (url: string) => url.replace(/^https:\/\/(www\.)?/, "");
+
+export default async function Cv() {
+  const articles = await derniersArticles(ARTICLES);
+  const projets = getProjets().slice(0, PROJETS);
+  const aujourdhui = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" });
+
   return (
     <>
-      <FilAriane pages={[{ nom: "Parcours", href: pagePath }]} />
-      <div className={`w ${styles.tete}`}>
-        <h1 className="h1">Parcours</h1>
-        <div>
-          <p>
-            J’ai commencé à écrire sur la tech à 16&nbsp;ans, en 2020. J’ai appris à en fabriquer
-            juste après, au Puy-en-Velay puis à l’ISIMA. Je n’ai jamais arrêté l’un pour l’autre.
-          </p>
-          <a className="bt brun" href={CV_PDF} download="HERR_Maximilien_-_CV.pdf">
-            Télécharger le CV en PDF
-          </a>
+      <FilAriane
+        pages={[
+          { nom: "Parcours", href: "/parcours" },
+          { nom: "CV", href: pagePath },
+        ]}
+      />
+      <div className={`w ${styles.page}`}>
+        <div className={styles.outils}>
+          <Link className="lien" href="/parcours">
+            Voir mon parcours en détail
+          </Link>
+          <Imprimer nomDuFichier="CV Maximilien Herr" />
         </div>
-      </div>
 
-      <Frise />
+        <article className={styles.feuille}>
+          <div className={styles.tete}>
+            <div>
+              <h1>Maximilien Herr</h1>
+              <p className={styles.metier}>{METIER[0].toUpperCase() + METIER.slice(1)}</p>
+              <p className={styles.presentation}>{insecables(PRESENTATION)}</p>
+              <ul className={styles.contacts}>
+                <li>
+                  <a href={`mailto:${MAIL}`}>{MAIL}</a>
+                </li>
+                {[LINKEDIN, GITHUB].map((url) => (
+                  <li key={url}>
+                    <a href={url}>{sansProtocole(url)}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <Image
+              className={`arche ${styles.arche}`}
+              src="/images/2026/marbre/couverture-2.webp"
+              alt=""
+              width={300}
+              height={400}
+            />
+          </div>
 
-      <div className={`w ${styles.colonnes}`}>
-        <Postes titre="Recherche et ingénierie" postes={INGENIERIE} />
-        <Postes titre="Journalisme" postes={JOURNALISME} />
-        <Postes titre="Études" postes={ETUDES} />
-        <section>
-          <h2>Ce que j’utilise</h2>
-          <dl className={styles.outils}>
-            {COMPETENCES.map(([domaine, outils]) => (
-              <div key={domaine}>
-                <dt>{domaine}</dt>
-                <dd>{outils}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+          <div className={styles.corps}>
+            <div>
+              <Bloc titre="Recherche et ingénierie" postes={INGENIERIE} />
+              <Bloc titre="Journalisme" postes={JOURNALISME} />
+            </div>
+            <div>
+              <Bloc titre="Études" postes={ETUDES} />
+              <section>
+                <h2>Compétences</h2>
+                <dl className={styles.competences}>
+                  {COMPETENCES.map(([domaine, outils]) => (
+                    <div key={domaine}>
+                      <dt>{domaine}</dt>
+                      <dd>{outils}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+              <section>
+                <h2>À côté</h2>
+                <p>{A_COTE}</p>
+              </section>
+            </div>
+          </div>
+
+          <div className={styles.recents}>
+            <section>
+              <h2>Projets récents</h2>
+              <ul>
+                {projets.map((p) => (
+                  <li key={p.slug}>
+                    <Link href={`/projets/${p.slug}`}>{insecables(p.nom ?? p.title)}</Link>
+                    <p>{insecables(p.resume ?? p.description)}</p>
+                    <p className="src">{[p.techno, p.date.slice(0, 4)].filter(Boolean).join(", ")}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section>
+              <h2>Derniers articles</h2>
+              <ul>
+                {articles.map((a) => (
+                  <li key={a.url}>
+                    <a href={a.url}>{insecables(a.titre)}</a>
+                    <p className="src">
+                      {a.media}, {jourEnLettres(a.date, true)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <p className={styles.version}>
+            Version du {jourEnLettres(aujourdhui, true)}. La dernière est toujours sur{" "}
+            <a href={`https://${CANONICAL_HOST}${pagePath}`}>
+              {CANONICAL_HOST}
+              {pagePath}
+            </a>
+          </p>
+        </article>
       </div>
     </>
   );

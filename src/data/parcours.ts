@@ -1,51 +1,94 @@
-// Le contenu de la page Parcours. Le CV en PDF, lui, vient de src/data/cv.ts.
+// Le parcours, écrit à un seul endroit. La page Parcours, sa frise et le CV en découlent :
+// ajouter ou modifier un poste ici suffit, les durées et l'ordre se calculent.
 
-export type Poste = { nom: string; quand: string; texte?: string };
+export type Poste = {
+  nom: string;
+  role: string;
+  /** « année-mois ». Sans `fin`, c'est en cours. Sans `debut`, pas de date et pas de barre. */
+  debut?: string;
+  fin?: string;
+  texte: string;
+  /** Le détail, pour le CV. Sans lui, le CV reprend `texte`. */
+  points?: string[];
+  /** Nom court, pour la frise. */
+  court?: string;
+};
+
+export const PRESENTATION =
+  "Je prépare une thèse CIFRE en intelligence artificielle, entre le LIMOS et Smartfluence, sur l’IA explicable. Je développe les outils avec lesquels je travaille, et j’écris sur la tech depuis 2020.";
 
 export const INGENIERIE: Poste[] = [
   {
+    // Avec sa date de début, par exemple debut: "2026-10", la thèse entre aussi dans la frise.
     nom: "Thèse en intelligence artificielle",
-    quand: "Doctorant, entre l’université et Smartfluence",
+    court: "Thèse",
+    role: "Doctorant CIFRE, au LIMOS et chez Smartfluence",
     texte:
       "Je travaille sur l’IA explicable : recommander un créateur à une marque, et savoir dire pourquoi. Avec le LIMOS et le CleRMa.",
   },
   {
     nom: "Smartfluence",
-    quand: "Ingénieur Big Data et IA, depuis septembre 2023",
+    role: "Ingénieur Big Data et IA",
+    debut: "2023-09",
     texte:
       "Architecture des outils internes, collecte et analyse de plus de 2 millions de chaînes et de profils, chaîne de déploiement et supervision.",
+    points: [
+      "Architecture des outils internes de données et d’IA : Django, PostgreSQL, Redis, S3.",
+      "Collecte, traitement et analyse de plus de 2 millions de chaînes et de profils.",
+      "Chaîne de déploiement, supervision des services et sites marketing.",
+    ],
   },
   {
     nom: "ITMI, Sept-Îles, Québec",
-    quand: "Stage d’ingénieur, juin à août 2025",
+    court: "Québec",
+    role: "Stage d’ingénieur",
+    debut: "2025-06",
+    fin: "2025-08",
     texte: "Trois mois en milieu industriel, avec les équipes locales.",
   },
   {
     nom: "Agence Geek Media",
-    quand: "Développeur web, avril à juin 2023",
+    role: "Développeur web",
+    debut: "2023-04",
+    fin: "2023-06",
     texte: "Le comparateur de smartphones, tablettes et montres de DroidSoft.",
+    points: [
+      "Comparateur de smartphones, tablettes et montres de DroidSoft : interface, API et base de données.",
+      "Extensions WordPress en PHP et automatisation de contenus.",
+    ],
   },
 ];
 
 export const JOURNALISME: Poste[] = [
   {
+    nom: "Hardware & Co",
+    role: "Rédacteur",
+    debut: "2026-10",
+    texte: "Un premier dossier, écrit après le Snapdragon Summit 2026 à Hawaï.",
+  },
+  {
     nom: "Frandroid",
-    quand: "Pigiste, depuis septembre 2023",
+    role: "Pigiste",
+    debut: "2023-09",
     texte: "Tests de produits, actus, salons et conférences.",
   },
   {
     nom: "Le Café du Geek",
-    quand: "Journaliste, depuis septembre 2022",
+    role: "Journaliste",
+    debut: "2022-09",
     texte: "Tests et actus. J’ai aussi écrit le bot et les outils visuels de la rédaction.",
   },
   {
     nom: "Clubic",
-    quand: "Rédacteur, février 2023 à juillet 2024",
+    role: "Rédacteur",
+    debut: "2023-02",
+    fin: "2024-07",
     texte: "Fiches logiciels et premières actus sur l’IA générative.",
   },
   {
     nom: "DroidSoft",
-    quand: "Journaliste, depuis août 2020",
+    role: "Journaliste",
+    debut: "2020-08",
     texte:
       "Mes débuts : tests, guides et intégration web. J’ai aussi développé son application Android.",
   },
@@ -54,17 +97,26 @@ export const JOURNALISME: Poste[] = [
 export const ETUDES: Poste[] = [
   {
     nom: "ISIMA, Clermont Auvergne INP",
-    quand: "Diplôme d’ingénieur en informatique, septembre 2023 à août 2026",
+    court: "ISIMA",
+    role: "Diplôme d’ingénieur en informatique",
+    debut: "2023-09",
+    fin: "2026-08",
     texte: "Algorithmique, conception logicielle, machine learning et apprentissage par renforcement.",
   },
   {
     nom: "IUT du Puy-en-Velay",
-    quand: "BUT Informatique graphique, septembre 2021 à juin 2023",
+    court: "BUT",
+    role: "BUT Informatique graphique",
+    debut: "2021-09",
+    fin: "2023-06",
     texte: "C++ et Qt, Android, web, 3D et jeux vidéo avec Unity et Unreal Engine.",
   },
   {
     nom: "Lycée Saint-Julien, Brioude",
-    quand: "Bac scientifique, mention très bien, 2018 à 2021",
+    court: "Bac",
+    role: "Bac scientifique, mention très bien",
+    debut: "2018-09",
+    fin: "2021-06",
     texte: "Spécialités mathématiques et physique-chimie, option maths expertes.",
   },
 ];
@@ -80,37 +132,12 @@ export const COMPETENCES: [string, string][] = [
   ["Langues", "Anglais C1, allemand B1"],
 ];
 
-/** Une barre de la frise. Les dates sont en « année-mois » ; sans fin, c'est en cours. */
-export type Barre = { nom: string; suite?: string; debut: string; fin?: string };
+/** Seulement sur le CV. */
+export const A_COTE = "Judo en compétition, pendant plus de sept ans.";
 
-export const FRISE: { nom: string; ton: "creme" | "sable" | "ivoire"; lignes: Barre[][] }[] = [
-  {
-    nom: "Études",
-    ton: "creme",
-    lignes: [
-      [
-        { nom: "Bac", suite: " scientifique", debut: "2018-09", fin: "2021-06" },
-        { nom: "BUT", debut: "2021-09", fin: "2023-06" },
-        { nom: "ISIMA", suite: ", ingénieur", debut: "2023-09", fin: "2026-08" },
-      ],
-    ],
-  },
-  {
-    nom: "Journalisme",
-    ton: "sable",
-    lignes: [
-      [{ nom: "DroidSoft", suite: ", depuis août 2020", debut: "2020-08" }],
-      [{ nom: "Le Café du Geek", suite: ", depuis 2022", debut: "2022-09" }],
-      [{ nom: "Clubic", debut: "2023-02", fin: "2024-07" }],
-      [{ nom: "Frandroid", suite: ", depuis 2023", debut: "2023-09" }],
-    ],
-  },
-  {
-    nom: "Ingénierie",
-    ton: "ivoire",
-    lignes: [
-      [{ nom: "Smartfluence", suite: ", depuis 2023", debut: "2023-09" }],
-      [{ nom: "Québec", suite: ", été 2025", debut: "2025-06", fin: "2025-08" }],
-    ],
-  },
+/** Les lignes de la frise, dans l'ordre d'affichage. */
+export const FRISE: { nom: string; ton: "creme" | "sable" | "ivoire"; postes: Poste[] }[] = [
+  { nom: "Études", ton: "creme", postes: ETUDES },
+  { nom: "Journalisme", ton: "sable", postes: JOURNALISME },
+  { nom: "Ingénierie", ton: "ivoire", postes: INGENIERIE },
 ];

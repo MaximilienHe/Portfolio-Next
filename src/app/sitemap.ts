@@ -9,7 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "", lastModified: "2026-12-24", priority: 1 },
     { path: "/projets", lastModified: "2026-12-24", priority: 0.7 },
     { path: "/articles", lastModified: "2026-12-24", priority: 0.7 },
-    { path: "/cv", lastModified: "2026-12-24", priority: 0.7 },
+    { path: "/parcours", lastModified: "2026-12-25", priority: 0.7 },
+    { path: "/cv", lastModified: "2026-12-25", priority: 0.7 },
     { path: "/contact", lastModified: "2026-12-24", priority: 0.7 },
     { path: "/nr", lastModified: "2026-12-24", priority: 0.7 },
   ];
