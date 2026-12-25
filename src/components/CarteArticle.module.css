@@ -1,0 +1,119 @@
+.mosaique {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 36px 24px;
+}
+
+.carte {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-decoration: none;
+}
+
+.photo {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--sable) url("/images/2026/marbre/couverture-2.webp") 20% 30% / 420%;
+}
+
+/* Deux articles sans photo côte à côte ne montrent pas le même bout de marbrure. */
+.carte:nth-child(3n) .photo {
+  background-position: 80% 70%;
+}
+
+.carte:nth-child(3n + 1) .photo {
+  background-position: 55% 10%;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.carte:hover .photo img {
+  transform: scale(1.04);
+}
+
+.texte {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.texte h3 {
+  font-size: 20px;
+  line-height: 1.2;
+  text-wrap: pretty;
+}
+
+.carte:hover h3 {
+  text-decoration: underline;
+  text-decoration-color: var(--caramel);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.grande {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+/* Une grande carte sur deux passe à droite. */
+.grande:nth-child(18n + 10) {
+  grid-column: -3 / span 2;
+}
+
+.grande .photo {
+  flex: 1 1 auto;
+}
+
+.grande h3 {
+  font-size: 32px;
+  line-height: 1.12;
+}
+
+@media (max-width: 1080px) {
+  .mosaique {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Au téléphone : la grande en pleine largeur, les autres en lignes, photo à gauche. */
+@media (max-width: 760px) {
+  .mosaique {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .grande,
+  .grande:nth-child(18n + 10) {
+    grid-column: auto;
+    grid-row: auto;
+    margin-top: 10px;
+  }
+
+  .grande h3 {
+    font-size: 26px;
+  }
+
+  .carte:not(.grande) {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+
+  .carte:not(.grande) .photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .carte:not(.grande) h3 {
+    font-size: 18px;
+  }
+}

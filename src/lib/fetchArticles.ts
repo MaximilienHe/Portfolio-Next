@@ -223,7 +223,7 @@ async function getWpPostsByAuthor(
 }
 
 // Parsing RSS Frandroid robuste sans dépendance
-function parseFrandroidRss(xml: string): Article[] {
+export function parseFrandroidRss(xml: string): Article[] {
   const itemBlocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
 
   const pick = (s: string, tag: string) => {

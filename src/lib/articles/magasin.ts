@@ -7,13 +7,18 @@ import { cleUrl } from "./texte";
 import type { Article } from "./types";
 
 /** Un article rapporté par la synchronisation, avec l'adresse d'origine de sa photo. */
-export type ArticleStocke = Article & { photoDistante?: string; essaisPhoto?: number };
+export type ArticleStocke = Article & {
+  photoDistante?: string;
+  essaisPhoto?: number;
+  /** Vrai quand `image` est la copie en 800 pixels, et plus l'ancienne en 640. */
+  grande?: boolean;
+};
 
 export type Etat = {
   articles: ArticleStocke[];
   /** Prochaine page d'archive à lire pour chaque média, ou null quand tout est lu. */
   archives: Record<string, number | null>;
-  /** Un média qui refuse nos requêtes est laissé tranquille jusqu'à cette heure. */
+  /** Un média, ou un serveur de photos, qui nous refuse est laissé tranquille jusqu'à cette heure. */
   pauses: Record<string, string>;
   dernierPassage?: string;
 };
@@ -57,7 +62,7 @@ export async function ecrireEtat(etat: Etat): Promise<void> {
 /** Réunit la base et les ajouts. La base, relue à la main, l'emporte. */
 export function fusionner(ajouts: ArticleStocke[], relus: Article[] = base as Article[]): Article[] {
   const parUrl = new Map<string, Article>();
-  for (const { photoDistante: _p, essaisPhoto: _e, ...article } of ajouts) {
+  for (const { photoDistante: _p, essaisPhoto: _e, grande: _g, ...article } of ajouts) {
     parUrl.set(cleUrl(article.url), article);
   }
   for (const article of relus) {

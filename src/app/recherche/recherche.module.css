@@ -69,7 +69,17 @@
   margin-top: 4px;
 }
 
+.articles {
+  margin-top: 56px;
+}
+
+.articles h2 {
+  margin-bottom: 24px;
+  font-size: 32px;
+}
+
 .reste {
+  margin-top: 32px;
   padding-top: 24px;
   border-top: 1px solid var(--caramel);
 }

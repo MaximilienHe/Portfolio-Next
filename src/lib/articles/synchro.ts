@@ -3,25 +3,38 @@
 // Les médias sont sur un hébergement qui bloque vite, et l'adresse du serveur est
 // aussi celle d'où Maximilien publie : on lit donc très lentement. Au plus un
 // passage toutes les dix minutes, une seule page ancienne par média et par
-// passage, trois photos, et une pause de six heures au premier refus.
+// passage, une photo par minute, et une pause de six heures au premier refus.
 import { createHash } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { getAllLatestArticles, type Article as ArticleFlux } from "../fetchArticles";
+import { getAllLatestArticles, parseFrandroidRss, type Article as ArticleFlux } from "../fetchArticles";
 import { parseAuthorArchive } from "../wpAuthorArchive";
-import { dossierArticles, ecrireEtat, fusionner, lireEtat, type ArticleStocke, type Etat } from "./magasin";
+import { dossierArticles, ecrireEtat, lireEtat, type ArticleStocke, type Etat } from "./magasin";
 import { cleUrl, devinerType, nettoyerTitre } from "./texte";
 
 const ENTRE_DEUX_PASSAGES = 10 * 60 * 1000;
 const PAUSE_APRES_REFUS = 6 * 60 * 60 * 1000;
-const PHOTOS_PAR_PASSAGE = 3;
-const ARTICLES_AVEC_PHOTO = 60;
+const ENTRE_DEUX_PHOTOS = 60 * 1000;
+const LARGEUR_PHOTO = 800;
 const PHOTO_MAX = 8 * 1024 * 1024;
 
-const ARCHIVES = [
-  { media: "Le Café du Geek", site: "https://lecafedugeek.fr", auteur: "maximilien" },
-  { media: "DroidSoft", site: "https://droidsoft.fr", auteur: "micmac" },
-] as const;
+type Archive = { media: string; adresse: (page: number) => string; lire: (texte: string) => ArticleFlux[] };
+
+const archiveWordPress = (media: "Le Café du Geek" | "DroidSoft", site: string, auteur: string): Archive => ({
+  media,
+  adresse: (page) => `${site}/author/${auteur}/page/${page}/`,
+  lire: (html) => parseAuthorArchive(html, site, auteur, media),
+});
+
+const ARCHIVES: Archive[] = [
+  archiveWordPress("Le Café du Geek", "https://lecafedugeek.fr", "maximilien"),
+  archiveWordPress("DroidSoft", "https://droidsoft.fr", "micmac"),
+  {
+    media: "Frandroid",
+    adresse: (page) => `https://www.frandroid.com/author/aximilietech/feed?paged=${page}`,
+    lire: parseFrandroidRss,
+  },
+];
 
 const HOTES_PHOTOS = /(^|\.)(lecafedugeek\.fr|droidsoft\.fr|frandroid\.com|lestechnophiles\.com|wp\.com)$/;
 
@@ -56,64 +69,101 @@ function ranger(etat: Etat, nouveaux: ArticleStocke[]): void {
       ...nouveau,
       ...(connu?.image ? { image: connu.image } : {}),
       ...(connu?.essaisPhoto ? { essaisPhoto: connu.essaisPhoto } : {}),
+      ...(connu?.grande ? { grande: true } : {}),
     });
   }
   etat.articles = [...parUrl.values()];
 }
 
-async function lireUneArchive(etat: Etat, { media, site, auteur }: (typeof ARCHIVES)[number], maintenant: number) {
+async function lireUneArchive(etat: Etat, archive: Archive, maintenant: number) {
+  const { media } = archive;
   const page = etat.archives[media] === undefined ? 2 : etat.archives[media];
   if (page === null || Date.parse(etat.pauses[media] ?? "") > maintenant) return;
   try {
-    const reponse = await lire(`${site}/author/${auteur}/page/${page}/`);
+    const reponse = await lire(archive.adresse(page));
     if (reponse.status === 404) {
       etat.archives[media] = null;
       return;
     }
     if (!reponse.ok) throw new Error(`${reponse.status} pour la page ${page}`);
-    ranger(etat, parseAuthorArchive(await reponse.text(), site, auteur, media).map(convertir));
-    etat.archives[media] = page + 1;
+    const trouves = archive.lire(await reponse.text());
+    ranger(etat, trouves.map(convertir));
+    // Le flux de Frandroid finit par une page vide, pas par une erreur 404.
+    etat.archives[media] = media === "Frandroid" && !trouves.length ? null : page + 1;
   } catch (erreur) {
     console.warn(`[articles] archive ${media} en pause pour six heures :`, erreur);
     etat.pauses[media] = new Date(maintenant + PAUSE_APRES_REFUS).toISOString();
   }
 }
 
-/** Enregistre une petite copie des photos récentes, une fois pour toutes. */
-async function enregistrerPhotos(etat: Etat): Promise<void> {
-  const recents = fusionner(etat.articles).slice(0, ARTICLES_AVEC_PHOTO).filter((a) => !a.image);
-  const attendus = new Set(recents.map((a) => cleUrl(a.url)));
-  const aFaire = etat.articles
-    .filter((a) => a.photoDistante && !a.image && (a.essaisPhoto ?? 0) < 3 && attendus.has(cleUrl(a.url)))
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, PHOTOS_PAR_PASSAGE);
-  if (!aFaire.length) return;
+/** WordPress n'annonce qu'une réduction (« -390x220 ») : l'original a le même nom sans ce suffixe. */
+function photoDorigine(url: string): string {
+  return /^https:\/\/(lecafedugeek|droidsoft)\.fr\//.test(url)
+    ? url.replace(/-\d{2,4}x\d{2,4}(?=\.\w+$)/, "")
+    : url;
+}
 
-  const { default: sharp } = await import("sharp");
+export function nomPhoto(url: string): string {
+  return createHash("sha256").update(`${LARGEUR_PHOTO} ${cleUrl(url)}`).digest("hex").slice(0, 16);
+}
+
+/** Télécharge une photo. Rend `null` si elle n'existe pas à cette adresse. */
+async function telecharger(url: string): Promise<Buffer | null> {
+  const reponse = await fetch(url, { signal: AbortSignal.timeout(15_000), redirect: "error" });
+  if (reponse.status === 404) return null;
+  if (!reponse.ok) throw new Refus(`${reponse.status} pour ${url}`);
+  const octets = Buffer.from(await reponse.arrayBuffer());
+  if (octets.length > PHOTO_MAX) throw new Error("photo trop lourde");
+  return octets;
+}
+
+class Refus extends Error {}
+
+async function enregistrerUnePhoto(maintenant: number): Promise<void> {
+  const etat = structuredClone(await lireEtat());
+  const sansPhoto = etat.articles.filter((a) => a.photoDistante && !a.grande && (a.essaisPhoto ?? 0) < 3);
+  if (!sansPhoto.length) return;
+
   const dossier = path.join(dossierArticles(), "photos");
   await mkdir(dossier, { recursive: true });
-  for (const article of aFaire) {
+  const presentes = new Set(await readdir(dossier));
+  const poser = (article: ArticleStocke) => {
+    article.image = `/api/photo/${nomPhoto(article.url)}`;
+    article.grande = true;
+  };
+  const estLa = (a: ArticleStocke) => presentes.has(`${nomPhoto(a.url)}.webp`);
+  sansPhoto.filter(estLa).forEach(poser);
+
+  const enPause = (a: ArticleStocke) =>
+    Date.parse(etat.pauses[`photos ${new URL(a.photoDistante as string).hostname}`] ?? "") > maintenant;
+  const article = sansPhoto
+    .filter((a) => !a.grande && !enPause(a))
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (article) {
+    const reduite = new URL(article.photoDistante as string);
     try {
-      const adresse = new URL(article.photoDistante as string);
-      if (adresse.protocol !== "https:" || !HOTES_PHOTOS.test(adresse.hostname)) {
-        throw new Error(`adresse inattendue : ${adresse.hostname}`);
+      if (reduite.protocol !== "https:" || !HOTES_PHOTOS.test(reduite.hostname)) {
+        throw new Error(`adresse inattendue : ${reduite.hostname}`);
       }
-      const reponse = await fetch(adresse, { signal: AbortSignal.timeout(8000), redirect: "error" });
-      if (!reponse.ok) throw new Error(`${reponse.status}`);
-      const octets = Buffer.from(await reponse.arrayBuffer());
-      if (octets.length > PHOTO_MAX) throw new Error("photo trop lourde");
-      const nom = createHash("sha256").update(cleUrl(article.url)).digest("hex").slice(0, 16);
-      const petite = await sharp(octets)
-        .resize({ width: 640, withoutEnlargement: true })
-        .webp({ quality: 76 })
+      const octets = (await telecharger(photoDorigine(reduite.href))) ?? (await telecharger(reduite.href));
+      if (!octets) throw new Error("photo introuvable");
+      const { default: sharp } = await import("sharp");
+      const copie = await sharp(octets)
+        .resize({ width: LARGEUR_PHOTO, withoutEnlargement: true })
+        .webp({ quality: 74 })
         .toBuffer();
-      await writeFile(path.join(dossier, `${nom}.webp`), petite);
-      article.image = `/api/photo/${nom}`;
+      await writeFile(path.join(dossier, `${nomPhoto(article.url)}.webp`), copie);
+      poser(article);
     } catch (erreur) {
-      article.essaisPhoto = (article.essaisPhoto ?? 0) + 1;
+      if (erreur instanceof Refus) {
+        etat.pauses[`photos ${reduite.hostname}`] = new Date(maintenant + PAUSE_APRES_REFUS).toISOString();
+      } else {
+        article.essaisPhoto = (article.essaisPhoto ?? 0) + 1;
+      }
       console.warn(`[articles] photo non enregistrée pour ${article.url} :`, erreur);
     }
   }
+  await ecrireEtat(etat);
 }
 
 async function passer(maintenant: number): Promise<void> {
@@ -128,23 +178,34 @@ async function passer(maintenant: number): Promise<void> {
   });
   ranger(etat, recents.map(convertir));
   for (const archive of ARCHIVES) await lireUneArchive(etat, archive, maintenant);
-  await enregistrerPhotos(etat);
   await ecrireEtat(etat);
 }
 
 const partage = globalThis as typeof globalThis & {
+  __fileArticles?: Promise<void>;
   __synchroArticles?: Promise<void>;
   __articlesDemandes?: boolean;
 };
 
+/** Un travail à la fois sur la liste : deux écritures en même temps se perdraient l'une l'autre. */
+function enFile(travail: () => Promise<void>): Promise<void> {
+  partage.__fileArticles = (partage.__fileArticles ?? Promise.resolve())
+    .then(travail)
+    .catch((erreur) => console.warn("[articles] synchronisation ratée :", erreur));
+  return partage.__fileArticles;
+}
+
 /** Un seul passage à la fois, même si dix visiteurs arrivent ensemble. */
 export function synchroniser(maintenant = Date.now()): Promise<void> {
-  partage.__synchroArticles ??= passer(maintenant)
-    .catch((erreur) => console.warn("[articles] synchronisation ratée :", erreur))
-    .finally(() => {
-      partage.__synchroArticles = undefined;
-    });
+  partage.__synchroArticles ??= enFile(() => passer(maintenant)).finally(() => {
+    partage.__synchroArticles = undefined;
+  });
   return partage.__synchroArticles;
+}
+
+/** Copie la photo de l'article le plus récent qui n'a pas encore la sienne. */
+export function copierUnePhoto(maintenant = Date.now()): Promise<void> {
+  return enFile(() => enregistrerUnePhoto(maintenant));
 }
 
 /** Une page vient de lire la liste : elle mérite d'être à jour au prochain passage. */
@@ -155,14 +216,17 @@ export function signalerVisite(): void {
 /**
  * Lance l'horloge au démarrage du serveur (voir src/instrumentation.ts). Elle
  * tourne à part des visites, pour qu'un média lent ne ralentisse aucune page, et
- * ne demande rien aux médias tant que personne ne vient sur le site.
+ * ne demande plus rien aux médias, une fois les archives et les photos rapatriées,
+ * tant que personne ne vient sur le site.
  */
 export function demarrerSynchro(): void {
   if (!synchroActive()) return;
   setTimeout(() => void synchroniser(), 20_000).unref();
-  setInterval(() => {
-    if (!partage.__articlesDemandes) return;
+  setInterval(async () => {
+    const { archives } = await lireEtat();
+    if (!partage.__articlesDemandes && ARCHIVES.every(({ media }) => archives[media] === null)) return;
     partage.__articlesDemandes = false;
     void synchroniser();
   }, ENTRE_DEUX_PASSAGES + 1000).unref();
+  setInterval(() => void copierUnePhoto(), ENTRE_DEUX_PHOTOS).unref();
 }

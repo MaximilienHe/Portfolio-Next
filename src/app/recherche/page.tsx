@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { LigneArticle } from "@/components/LigneArticle";
+import { Mosaique } from "@/components/CarteArticle";
 import { MENU, MENU_BAS } from "@/data/site";
 import { tousLesArticles } from "@/lib/articles";
 import { articleCorrespond, correspond, enMots } from "@/lib/articles/texte";
@@ -61,19 +61,15 @@ export default async function Recherche({ searchParams }: { searchParams: { q?: 
           <Groupe titre="Projets" resultats={projets} />
           <Groupe titre="Blog" resultats={billets} />
           {articles.length ? (
-            <section className={styles.groupe}>
+            <section className={styles.articles}>
               <h2>Articles</h2>
-              <div>
-                {articles.slice(0, ARTICLES_MAX).map((a) => (
-                  <LigneArticle key={a.url} article={a} annee />
-                ))}
-                {articles.length > ARTICLES_MAX ? (
-                  <p className={styles.reste}>
-                    Seuls les {ARTICLES_MAX} plus récents sont affichés. Précisez la recherche pour
-                    trouver les autres.
-                  </p>
-                ) : null}
-              </div>
+              <Mosaique articles={articles.slice(0, ARTICLES_MAX)} egales annee />
+              {articles.length > ARTICLES_MAX ? (
+                <p className={styles.reste}>
+                  Seuls les {ARTICLES_MAX} plus récents sont affichés. Précisez la recherche pour
+                  trouver les autres.
+                </p>
+              ) : null}
             </section>
           ) : null}
         </>
