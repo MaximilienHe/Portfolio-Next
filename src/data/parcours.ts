@@ -69,15 +69,15 @@ export const INGENIERIE: Poste[] = [
     debut: "2023-09",
     fin: "2026-08",
     texte:
-      "Architecture des outils internes, collecte et analyse de plus de 2 millions de chaînes et de profils, chaîne de déploiement et supervision.",
+      "Architecture des outils internes, collecte et analyse de 4 millions de chaînes et de profils, chaîne de déploiement et supervision.",
     points: [
       "Architecture des outils internes de données et d’IA : Django, PostgreSQL, Redis, S3.",
-      "Collecte, traitement et analyse de plus de 2 millions de chaînes et de profils.",
+      "Collecte, traitement et analyse de 4 millions de chaînes et de profils.",
       "Chaîne de déploiement, supervision des services et sites marketing.",
     ],
     recit: [
       "Trois ans d’alternance dans une start-up du marketing d’influence, en parallèle de l’école d’ingénieurs. J’y ai travaillé sur l’architecture des outils internes : collecter les données, les enrichir, les ranger, puis les rendre utilisables par les équipes.",
-      "Ça représente plus de 2 millions de chaînes et de profils à suivre. Derrière, il y a du Django, du PostgreSQL, du Redis et du stockage S3, le tout dans Docker, avec une chaîne de déploiement et de la supervision pour savoir ce qui casse avant qu’on vienne me le dire.",
+      "Ça représente 4 millions de chaînes et de profils à suivre. Derrière, il y a du Django, du PostgreSQL, du Redis et du stockage S3, le tout dans Docker, avec une chaîne de déploiement et de la supervision pour savoir ce qui casse avant qu’on vienne me le dire.",
       "Je n’en suis pas vraiment parti : c’est l’entreprise de ma thèse.",
     ],
   },
