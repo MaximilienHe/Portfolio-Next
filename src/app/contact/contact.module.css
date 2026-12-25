@@ -1,12 +1,17 @@
 .tete {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 24px 64px;
   padding-top: 72px;
-  padding-bottom: 92px;
+  padding-bottom: 104px;
 }
 
 .tete p {
-  max-width: 600px;
-  margin-top: 18px;
   font-size: 20px;
+}
+
+.tete p + p {
+  margin-top: 18px;
 }
 
 .deux {
@@ -18,12 +23,12 @@
   padding: 0 clamp(24px, 5vw, 72px) 72px;
 }
 
-.produit {
+.journalisme {
   padding-left: max(24px, calc(50vw - 596px));
   background: var(--sable);
 }
 
-.technique {
+.recherche {
   background: var(--cacao);
   color: var(--creme);
 }
@@ -36,12 +41,12 @@
   margin-bottom: 32px;
 }
 
-.produit .arche {
+.journalisme .arche {
   background-image: url("/images/2026/articles/oppo.webp");
   background-position: 56% 50%;
 }
 
-.technique .arche {
+.recherche .arche {
   background-image: url("/images/2026/marbre/slack.webp");
 }
 
@@ -50,24 +55,15 @@
 }
 
 .cote p {
-  max-width: 480px;
-  margin-top: 14px;
+  max-width: 520px;
+  margin-top: 16px;
 }
 
-.cote ul {
-  margin: 18px 0 0;
-  padding-left: 20px;
+.cote > a {
+  margin-top: 32px;
 }
 
-.cote li {
-  padding: 4px 0;
-}
-
-.cote a {
-  margin-top: 28px;
-}
-
-.technique a:focus-visible {
+.recherche a:focus-visible {
   outline-color: var(--creme);
 }
 
