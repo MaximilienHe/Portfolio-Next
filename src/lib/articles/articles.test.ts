@@ -45,8 +45,10 @@ test("la liste relue l'emporte sur les ajouts, sans doublon", () => {
   const liste = fusionner([
     { ...relu, titre: "Autre titre", url: relu.url.replace(/\/$/, "?utm=1") },
     { date: "2019-01-01", media: "DroidSoft", type: "actu", titre: "Ancien", url: "https://droidsoft.fr/ancien/" },
+    { date: "2024-05-04", media: "DroidSoft", type: "actu", titre: "Fiche Technique – vivo Y31", url: "https://droidsoft.fr/fiche/" },
+    { date: "2019-01-02", media: "DroidSoft", type: "actu", titre: "Galaxy Z Fold 4, les fiches techniques fuitent", url: "https://droidsoft.fr/fuite/" },
   ]);
-  assert.equal(liste.length, relus.length + 1);
+  assert.equal(liste.length, relus.length + 2, "les fiches techniques n'entrent pas");
   assert.equal(liste.find((a) => cleUrl(a.url) === cleUrl(relu.url))?.titre, relu.titre);
   assert.equal(liste.at(-1)?.titre, "Ancien");
   assert.ok(liste.every((a) => !a.image || a.image.startsWith("/")));
@@ -136,6 +138,7 @@ test("les photos arrivent une par une, en grand, sans insister après un refus",
         article(2, "https://lecafedugeek.fr/a/", "https://lecafedugeek.fr/wp-content/a-390x220.jpg"),
         article(3, "https://droidsoft.fr/b/", "https://droidsoft.fr/wp-content/b-390x220.jpg"),
         article(4, "https://www.frandroid.com/c/", "https://images.frandroid.com/c.jpg"),
+        { ...article(5, "https://droidsoft.fr/fiche/", "https://droidsoft.fr/f.jpg"), titre: "Fiche Technique – vivo Y31" },
       ],
     });
     const debut = Date.parse("2026-12-24T10:00:00Z");
@@ -143,7 +146,7 @@ test("les photos arrivent une par une, en grand, sans insister après un refus",
 
     await copierUnePhoto(debut);
     assert.deepEqual(vus.splice(0), ["https://images.frandroid.com/c.jpg"], "le plus récent d'abord");
-    assert.deepEqual(await photos(), [true, false, false, false], "une photo déjà copiée sert sans rien demander");
+    assert.deepEqual(await photos(), [true, false, false, false, false], "une photo déjà copiée sert sans rien demander");
 
     await copierUnePhoto(debut);
     assert.deepEqual(vus.splice(0), ["https://droidsoft.fr/wp-content/b.jpg", "https://droidsoft.fr/wp-content/b-390x220.jpg"]);
@@ -154,7 +157,7 @@ test("les photos arrivent une par une, en grand, sans insister après un refus",
 
     refuse = false;
     await copierUnePhoto(debut + 7 * 3_600_000);
-    assert.deepEqual(await photos(), [true, true, true, true]);
+    assert.deepEqual(await photos(), [true, true, true, true, false], "aucune photo demandée pour une fiche");
     const copie = await readFile(path.join(dossier, "photos", `${nomPhoto("https://lecafedugeek.fr/a/")}.webp`));
     assert.equal((await sharp(copie).metadata()).width, 800);
     vus.length = 0;
