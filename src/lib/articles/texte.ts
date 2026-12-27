@@ -67,6 +67,11 @@ export function nettoyerTitre(titre: string): string {
   return court ? court[0].toUpperCase() + court.slice(1) : propre;
 }
 
+/** Les fiches du comparateur DroidSoft, signées par milliers, ne sont pas des articles. */
+export function estUneFiche({ titre }: Pick<Article, "titre">): boolean {
+  return /^fiche technique\s*[–—-]/i.test(titre);
+}
+
 /** Une même page peut s'écrire de plusieurs façons : on les ramène à une seule. */
 export function cleUrl(url: string): string {
   return url.replace(/[?#].*$/, "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "").toLowerCase();

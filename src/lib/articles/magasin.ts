@@ -3,7 +3,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import base from "@/data/articles.json";
-import { cleUrl } from "./texte";
+import { cleUrl, estUneFiche } from "./texte";
 import type { Article } from "./types";
 
 /** Un article rapporté par la synchronisation, avec l'adresse d'origine de sa photo. */
@@ -59,10 +59,11 @@ export async function ecrireEtat(etat: Etat): Promise<void> {
   await rename(provisoire, path.join(dossier, "articles.json"));
 }
 
-/** Réunit la base et les ajouts. La base, relue à la main, l'emporte. */
+/** Réunit la base et les ajouts, sans les fiches techniques. La base, relue à la main, l'emporte. */
 export function fusionner(ajouts: ArticleStocke[], relus: Article[] = base as Article[]): Article[] {
   const parUrl = new Map<string, Article>();
   for (const { photoDistante: _p, essaisPhoto: _e, grande: _g, ...article } of ajouts) {
+    if (estUneFiche(article)) continue;
     parUrl.set(cleUrl(article.url), article);
   }
   for (const article of relus) {

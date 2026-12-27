@@ -10,7 +10,7 @@ import path from "node:path";
 import { getAllLatestArticles, parseFrandroidRss, type Article as ArticleFlux } from "../fetchArticles";
 import { parseAuthorArchive } from "../wpAuthorArchive";
 import { dossierArticles, ecrireEtat, lireEtat, type ArticleStocke, type Etat } from "./magasin";
-import { cleUrl, devinerType, nettoyerTitre } from "./texte";
+import { cleUrl, devinerType, estUneFiche, nettoyerTitre } from "./texte";
 
 const ENTRE_DEUX_PASSAGES = 10 * 60 * 1000;
 const PAUSE_APRES_REFUS = 6 * 60 * 60 * 1000;
@@ -121,7 +121,9 @@ class Refus extends Error {}
 
 async function enregistrerUnePhoto(maintenant: number): Promise<void> {
   const etat = structuredClone(await lireEtat());
-  const sansPhoto = etat.articles.filter((a) => a.photoDistante && !a.grande && (a.essaisPhoto ?? 0) < 3);
+  const sansPhoto = etat.articles.filter(
+    (a) => a.photoDistante && !a.grande && (a.essaisPhoto ?? 0) < 3 && !estUneFiche(a),
+  );
   if (!sansPhoto.length) return;
 
   const dossier = path.join(dossierArticles(), "photos");
